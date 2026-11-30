@@ -1,37 +1,172 @@
 extends Node2D
 
-const HUD_TEXT := "WASD / Arrow Keys  ·  Move\nBedroom prototype  ·  V0.1"
+const MAP_SCENES: Dictionary = {
+	"bedroom": preload("res://scenes/maps/bedroom.tscn"),
+	"corridor": preload("res://scenes/maps/palace_corridor.tscn"),
+	"gallery": preload("res://scenes/maps/collection_gallery.tscn")
+}
+
+const MAP_NAMES: Dictionary = {
+	"bedroom": "奈莉茜的卧室",
+	"corridor": "王宫走廊",
+	"gallery": "王宫收藏廊"
+}
+
+@onready var map_container: Node2D = $MapContainer
+@onready var player: CharacterBody2D = $Player
+@onready var game_ui = $GameUI
+
+var _current_map: Node2D
 
 
 func _ready() -> void:
-	DisplayServer.window_set_title("GM - Nerisya RPG Prototype")
-	_create_hud()
+	DisplayServer.window_set_title("GM - 王宫日常")
+	GameState.is_paused = false
+	GameState.map_change_requested.connect(_on_map_change_requested)
+	GameState.flag_changed.connect(_on_flag_changed)
+	game_ui.save_slot_requested.connect(_on_save_slot_requested)
+	game_ui.load_slot_requested.connect(_on_load_slot_requested)
+	game_ui.load_autosave_requested.connect(_on_load_autosave_requested)
+	game_ui.resume_requested.connect(_resume_game)
+
+	_change_map("bedroom", "player_start", false)
+	if SaveManager.load_autosave().is_empty():
+		_save_autosave()
+	game_ui.show_toast("《今天也要乖乖躺着》")
 
 
-func _create_hud() -> void:
-	var canvas := CanvasLayer.new()
-	add_child(canvas)
+func _process(_delta: float) -> void:
+	if DialogueManager.is_active() or GameState.is_paused:
+		game_ui.set_interaction_prompt("")
+		return
 
-	var panel := PanelContainer.new()
-	panel.position = Vector2(24, 24)
-	panel.custom_minimum_size = Vector2(330, 76)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var target: Area2D = player.get_nearby_interactable()
+	if target != null and target.has_method("get_prompt_text"):
+		game_ui.set_interaction_prompt(target.call("get_prompt_text"))
+	else:
+		game_ui.set_interaction_prompt("")
 
-	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color(0.13, 0.12, 0.17, 0.9)
-	panel_style.set_corner_radius_all(12)
-	panel.add_theme_stylebox_override("panel", panel_style)
-	canvas.add_child(panel)
 
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 16)
-	margin.add_theme_constant_override("margin_top", 10)
-	margin.add_theme_constant_override("margin_right", 16)
-	margin.add_theme_constant_override("margin_bottom", 10)
-	panel.add_child(margin)
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause"):
+		if DialogueManager.is_active():
+			DialogueManager.cancel()
+		elif GameState.is_paused:
+			_resume_game()
+		else:
+			_open_pause_menu()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("quick_save"):
+		if not DialogueManager.is_active() and not GameState.is_paused:
+			_save_slot_requested(1)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("quick_load"):
+		if not DialogueManager.is_active() and not GameState.is_paused:
+			_load_slot_requested(1)
+		get_viewport().set_input_as_handled()
 
-	var label := Label.new()
-	label.text = HUD_TEXT
-	label.add_theme_font_size_override("font_size", 16)
-	label.add_theme_color_override("font_color", Color(0.98, 0.95, 0.91))
-	margin.add_child(label)
+
+func _on_map_change_requested(map_id: String, spawn_id: String) -> void:
+	_change_map(map_id, spawn_id, true)
+
+
+func _change_map(map_id: String, spawn_id: String, write_autosave: bool = true) -> void:
+	if not MAP_SCENES.has(map_id):
+		push_warning("Unknown map id: " + map_id)
+		game_ui.show_toast("地图暂不可用")
+		return
+
+	if _current_map != null:
+		_current_map.queue_free()
+
+	_current_map = MAP_SCENES[map_id].instantiate()
+	map_container.add_child(_current_map)
+	GameState.current_map_id = map_id
+
+	var spawn_node = _current_map.get_node_or_null("Spawns/" + spawn_id)
+	if spawn_node == null:
+		var spawn_container = _current_map.get_node_or_null("Spawns")
+		if spawn_container != null and spawn_container.get_child_count() > 0:
+			spawn_node = spawn_container.get_child(0)
+
+	if spawn_node is Node2D:
+		player.global_position = spawn_node.global_position
+	else:
+		player.global_position = Vector2(640, 555)
+
+	player.velocity = Vector2.ZERO
+	game_ui.show_toast("地点：%s" % MAP_NAMES.get(map_id, map_id))
+	if write_autosave:
+		_save_autosave()
+
+
+func _capture_save_data() -> Dictionary:
+	return {
+		"map_id": GameState.current_map_id,
+		"player_position": [player.global_position.x, player.global_position.y],
+		"flags": GameState.flags.duplicate(true)
+	}
+
+
+func _save_autosave() -> void:
+	if player == null or _current_map == null:
+		return
+	SaveManager.save_autosave(_capture_save_data())
+
+
+func _on_save_slot_requested(slot: int) -> void:
+	if SaveManager.save_slot(slot, _capture_save_data()):
+		game_ui.show_toast("已保存到存档 %d" % slot)
+	else:
+		game_ui.show_toast("存档失败，请检查存储空间")
+	game_ui.refresh_save_slots()
+
+
+func _on_load_slot_requested(slot: int) -> void:
+	var data := SaveManager.load_slot(slot)
+	if data.is_empty():
+		game_ui.show_toast("存档 %d 为空" % slot)
+		return
+	_restore_save_data(data)
+	game_ui.show_toast("已读取存档 %d" % slot)
+
+
+func _on_load_autosave_requested() -> void:
+	var data := SaveManager.load_autosave()
+	if data.is_empty():
+		game_ui.show_toast("没有可读取的自动存档")
+		return
+	_restore_save_data(data)
+	game_ui.show_toast("已读取自动存档")
+
+
+func _restore_save_data(data: Dictionary) -> void:
+	GameState.restore_flags(data.get("flags", {}))
+	var map_id: String = str(data.get("map_id", "bedroom"))
+	if not MAP_SCENES.has(map_id):
+		map_id = "bedroom"
+
+	_change_map(map_id, "player_start", false)
+	var saved_position: Variant = data.get("player_position", [])
+	if saved_position is Array and saved_position.size() >= 2:
+		player.global_position = Vector2(float(saved_position[0]), float(saved_position[1]))
+
+	player.velocity = Vector2.ZERO
+	GameState.is_paused = false
+	game_ui.hide_pause_menu()
+	game_ui.refresh_save_slots()
+
+
+func _open_pause_menu() -> void:
+	GameState.is_paused = true
+	game_ui.show_pause_menu()
+
+
+func _resume_game() -> void:
+	GameState.is_paused = false
+	game_ui.hide_pause_menu()
+
+
+func _on_flag_changed(flag_name: String, _value: Variant) -> void:
+	if flag_name == "water_brought" or flag_name == "story_complete":
+		_save_autosave()
