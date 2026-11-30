@@ -22,6 +22,7 @@ func _capture_map_change(map_id: String, spawn_id: String) -> void:
 
 func _run_tests() -> void:
 	var original_flags: Dictionary = GameState.flags.duplicate(true)
+	SaveManager.set_storage_directory_override("user://p0_test_saves")
 
 	# Exercise real map nodes and the player's Area2D interaction detector.
 	var bedroom: Node2D = load("res://scenes/maps/bedroom.tscn").instantiate() as Node2D
@@ -143,6 +144,10 @@ func _run_tests() -> void:
 	DialogueManager.cancel()
 
 	GameState.restore_flags(original_flags)
+	SaveManager.delete_slot(2)
+	SaveManager.delete_slot(3)
+	SaveManager.delete_autosave()
+	SaveManager.reset_storage_directory_override()
 	if _failed:
 		push_error("P0 core tests failed.")
 		get_tree().quit(1)
