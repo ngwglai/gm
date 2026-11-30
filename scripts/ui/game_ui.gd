@@ -79,7 +79,7 @@ func _create_hud() -> void:
 	help_panel.add_child(help_margin)
 
 	var help_label := Label.new()
-	help_label.text = "GM · 王宫日常\nWASD 移动   E 交互   Esc 菜单   F5/F9 快速存读档"
+	help_label.text = "GM · 王宫日常\nWASD 移动   E 交互/继续   1-3 选项   Esc 菜单   F5/F9 存读档"
 	help_label.add_theme_font_size_override("font_size", 14)
 	help_label.add_theme_color_override("font_color", Color("#f8f0e8"))
 	help_margin.add_child(help_label)
