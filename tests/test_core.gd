@@ -120,6 +120,10 @@ func _run_tests() -> void:
 	_check(DialogueManager.get_current_line().get("text", "").contains("杯子"), "choice branches to next dialogue")
 	DialogueManager.cancel()
 
+	# Recreate the bedroom after the main-scene integration test freed its map.
+	bedroom = load("res://scenes/maps/bedroom.tscn").instantiate() as Node2D
+	add_child(bedroom)
+	await get_tree().process_frame
 	var water_cup: Area2D = bedroom.get_node("温水杯") as Area2D
 	water_cup.call("interact")
 	_check(GameState.get_flag("water_brought", false), "care interaction sets water flag")
