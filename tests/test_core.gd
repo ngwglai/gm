@@ -90,6 +90,15 @@ func _run_tests() -> void:
 	_check(DialogueManager.get_current_line().get("text", "").contains("已经把水递给她"), "NPC dialogue changes after story flag")
 	DialogueManager.cancel()
 
+	_check(DialogueManager.start_dialogue("livia_after_water"), "start conditional dialogue")
+	DialogueManager.advance()
+	_check(DialogueManager.get_current_choices().size() == 3, "flag-gated choice is available after water delivery")
+	GameState.set_flag("story_complete", true)
+	DialogueManager.start_dialogue("livia_after_water")
+	DialogueManager.advance()
+	_check(DialogueManager.get_current_choices().size() == 2, "completed story hides the conditional corridor choice")
+	DialogueManager.cancel()
+
 	GameState.restore_flags(original_flags)
 	if _failed:
 		push_error("P0 core tests failed.")
