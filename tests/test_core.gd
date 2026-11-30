@@ -54,6 +54,45 @@ func _run_tests() -> void:
 	_check(_map_change_requests[0][0] == "corridor", "door targets connected corridor")
 	GameState.map_change_requested.disconnect(_capture_map_change)
 
+	# Exercise the real main-scene map controller and save restoration.
+	bedroom.queue_free()
+	player.queue_free()
+	corridor.queue_free()
+	gallery.queue_free()
+	await get_tree().process_frame
+
+	var main_game: Node2D = load("res://scenes/main.tscn").instantiate() as Node2D
+	add_child(main_game)
+	await get_tree().physics_frame
+	var main_player: CharacterBody2D = main_game.get_node("Player") as CharacterBody2D
+	var map_container: Node2D = main_game.get_node("MapContainer") as Node2D
+	var active_map: Node2D = map_container.get_child(0) as Node2D
+	(active_map.get_node("卧室门") as Area2D).call("interact")
+	await get_tree().process_frame
+	_check(GameState.current_map_id == "corridor", "main scene changes from bedroom to corridor")
+	_check(main_player.position.is_equal_approx(Vector2(640, 580)), "corridor transition uses correct spawn")
+	active_map = map_container.get_child(0) as Node2D
+	(active_map.get_node("内庭方向") as Area2D).call("interact")
+	await get_tree().process_frame
+	_check(GameState.current_map_id == "gallery", "corridor connects to gallery")
+	_check(main_player.position.is_equal_approx(Vector2(640, 600)), "gallery transition uses correct spawn")
+	active_map = map_container.get_child(0) as Node2D
+	(active_map.get_node("回廊门") as Area2D).call("interact")
+	await get_tree().process_frame
+	_check(GameState.current_map_id == "corridor", "gallery returns to corridor")
+
+	main_player.global_position = Vector2(333, 444)
+	GameState.set_flag("main_test_flag", true)
+	main_game.call("_on_save_slot_requested", 2)
+	main_player.global_position = Vector2(100, 100)
+	GameState.set_flag("main_test_flag", false)
+	main_game.call("_on_load_slot_requested", 2)
+	_check(main_player.global_position.is_equal_approx(Vector2(333, 444)), "main scene restores saved player position")
+	_check(GameState.get_flag("main_test_flag", false), "main scene restores story flags")
+	SaveManager.delete_slot(2)
+	main_game.queue_free()
+	await get_tree().process_frame
+
 	# Manual and automatic save serialization.
 	var test_payload := {
 		"map_id": "bedroom",
