@@ -62,7 +62,7 @@ func _create_spawns() -> void:
 	add_child(spawns)
 	var marker := Marker2D.new()
 	marker.name = "from_corridor"
-	marker.position = Vector2(640, 130)
+	marker.position = Vector2(640, 600)
 	spawns.add_child(marker)
 
 
