@@ -40,7 +40,7 @@ func _process(_delta: float) -> void:
 		game_ui.set_interaction_prompt("")
 		return
 
-	var target: Area2D = player.get_nearby_interactable()
+	var target: Area2D = player.call("get_nearby_interactable") as Area2D
 	if target != null and target.has_method("get_prompt_text"):
 		game_ui.set_interaction_prompt(target.call("get_prompt_text"))
 	else:
@@ -79,7 +79,7 @@ func _change_map(map_id: String, spawn_id: String, write_autosave: bool = true) 
 	if _current_map != null:
 		_current_map.queue_free()
 
-	_current_map = MAP_SCENES[map_id].instantiate()
+	_current_map = MAP_SCENES[map_id].instantiate() as Node2D
 	map_container.add_child(_current_map)
 	GameState.current_map_id = map_id
 
