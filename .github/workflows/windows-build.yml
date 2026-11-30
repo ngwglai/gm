@@ -11,6 +11,7 @@ on:
       - "scripts/**"
       - "assets/**"
       - "data/**"
+      - "tests/**"
       - ".github/workflows/**"
   pull_request:
     paths:
@@ -58,7 +59,7 @@ jobs:
 
       - name: Run P0 core tests
         shell: pwsh
-        run: ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --path . --script res://tests/test_core.gd"
+        run: ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --path . res://tests/test_core.tscn --quit-after 5"
 
       - name: Export Windows client
         shell: pwsh
