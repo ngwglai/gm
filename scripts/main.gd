@@ -17,6 +17,7 @@ const MAP_NAMES: Dictionary = {
 @onready var game_ui = $GameUI
 
 var _current_map: Node2D
+var _autosave_elapsed: float = 0.0
 
 
 func _ready() -> void:
@@ -35,7 +36,12 @@ func _ready() -> void:
 	game_ui.show_toast("《今天也要乖乖躺着》")
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_autosave_elapsed += delta
+	if _autosave_elapsed >= 30.0:
+		_autosave_elapsed = 0.0
+		_save_autosave()
+
 	if DialogueManager.is_active() or GameState.is_paused:
 		game_ui.set_interaction_prompt("")
 		return
@@ -169,4 +175,9 @@ func _resume_game() -> void:
 
 func _on_flag_changed(flag_name: String, _value: Variant) -> void:
 	if flag_name == "water_brought" or flag_name == "story_complete":
+		_save_autosave()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_save_autosave()
