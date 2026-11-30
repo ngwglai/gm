@@ -1,8 +1,18 @@
-extends SceneTree
+extends Node
+
+var _failed: bool = false
 
 
-func _initialize() -> void:
+func _ready() -> void:
 	call_deferred("_run_tests")
+
+
+func _check(condition: bool, message: String) -> void:
+	if condition:
+		print("PASS: " + message)
+	else:
+		push_error("FAIL: " + message)
+		_failed = true
 
 
 func _run_tests() -> void:
@@ -13,26 +23,29 @@ func _run_tests() -> void:
 		"player_position": [123.0, 456.0],
 		"flags": {"test_flag": true}
 	}
-	assert(SaveManager.save_slot(3, test_payload), "Save slot 3 should succeed.")
+	_check(SaveManager.save_slot(3, test_payload), "save slot 3")
 	var loaded: Dictionary = SaveManager.load_slot(3)
-	assert(loaded.get("map_id", "") == "bedroom", "Loaded save should preserve map id.")
-	assert(loaded.get("player_position", [])[0] == 123.0, "Loaded save should preserve player position.")
-	assert(SaveManager.delete_slot(3), "Test save should be removable.")
+	_check(loaded.get("map_id", "") == "bedroom", "load map id")
+	var saved_position: Array = loaded.get("player_position", [])
+	_check(saved_position.size() >= 2 and is_equal_approx(float(saved_position[0]), 123.0), "load player position")
+	_check(SaveManager.delete_slot(3), "remove test save")
 
-	assert(DialogueManager.start_dialogue("livia_intro"), "Intro dialogue should exist.")
-	assert(DialogueManager.is_active(), "Dialogue should become active.")
-	assert(DialogueManager.get_current_line().get("speaker", "") == "丽薇雅", "First line speaker should be Livia.")
-
+	_check(DialogueManager.start_dialogue("livia_intro"), "start data-driven dialogue")
+	_check(DialogueManager.is_active(), "dialogue active state")
+	_check(DialogueManager.get_current_line().get("speaker", "") == "丽薇雅", "dialogue speaker")
 	DialogueManager.advance()
 	DialogueManager.advance()
-	var choices: Array = DialogueManager.get_current_choices()
-	assert(choices.size() == 3, "Intro dialogue should expose three choices.")
+	_check(DialogueManager.get_current_choices().size() == 3, "dialogue choices")
 	DialogueManager.choose_choice(0)
-	assert(GameState.get_flag("promised_water", false), "Choosing the first option should set its story flag.")
-	assert(DialogueManager.get_current_line().get("text", "").contains("杯子"), "Choice should branch to the thank-you dialogue.")
+	_check(GameState.get_flag("promised_water", false), "choice sets story flag")
+	_check(DialogueManager.get_current_line().get("text", "").contains("杯子"), "choice branches to next dialogue")
 
 	DialogueManager.cancel()
 	GameState.restore_flags(original_flags)
 
-	print("P0 core tests passed.")
-	quit(0)
+	if _failed:
+		push_error("P0 core tests failed.")
+		get_tree().quit(1)
+	else:
+		print("P0 core tests passed.")
+		get_tree().quit(0)
