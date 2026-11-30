@@ -16,13 +16,22 @@ Remove-Item $stdout, $stderr -ErrorAction SilentlyContinue
 
 $process = Start-Process -FilePath $godot -ArgumentList $Arguments -WorkingDirectory (Get-Location).Path -Wait -PassThru -NoNewWindow -RedirectStandardOutput $stdout -RedirectStandardError $stderr
 
+$stdoutText = ""
+$stderrText = ""
 if (Test-Path $stdout) {
-    Get-Content $stdout
+    $stdoutText = Get-Content $stdout -Raw
+    Write-Host $stdoutText
 }
 if (Test-Path $stderr) {
-    Get-Content $stderr | ForEach-Object { Write-Host $_ }
+    $stderrText = Get-Content $stderr -Raw
+    Write-Host $stderrText
 }
 
 if ($process.ExitCode -ne 0) {
     throw "Godot exited with code $($process.ExitCode)"
+}
+
+$combinedOutput = $stdoutText + "`n" + $stderrText
+if ($combinedOutput -match "(?m)(SCRIPT ERROR:|Parse Error:|Failed to load script)") {
+    throw "Godot reported a script parse or load error."
 }
