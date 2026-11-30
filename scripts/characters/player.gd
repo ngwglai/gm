@@ -6,13 +6,22 @@ var facing_direction: Vector2 = Vector2.DOWN
 var _walk_phase: float = 0.0
 var _is_moving: bool = false
 
+@onready var _interaction_area: Area2D = $InteractionArea
+
 
 func _ready() -> void:
-	_register_movement_actions()
+	_register_input_actions()
 	queue_redraw()
 
 
 func _physics_process(delta: float) -> void:
+	if DialogueManager.is_active() or GameState.is_paused:
+		velocity = Vector2.ZERO
+		_is_moving = false
+		move_and_slide()
+		queue_redraw()
+		return
+
 	var direction := Input.get_vector(
 		"move_left",
 		"move_right",
@@ -33,11 +42,44 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
-func _register_movement_actions() -> void:
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("interact"):
+		return
+	if GameState.is_paused:
+		return
+
+	if DialogueManager.is_active():
+		DialogueManager.advance()
+	else:
+		var target := get_nearby_interactable()
+		if target != null:
+			target.call("interact")
+
+	get_viewport().set_input_as_handled()
+
+
+func get_nearby_interactable() -> Area2D:
+	var nearest: Area2D = null
+	var nearest_distance := INF
+	for area in _interaction_area.get_overlapping_areas():
+		if not area.has_method("interact"):
+			continue
+		var distance := global_position.distance_to(area.global_position)
+		if distance < nearest_distance:
+			nearest = area
+			nearest_distance = distance
+	return nearest
+
+
+func _register_input_actions() -> void:
 	_add_key_action("move_up", [KEY_W, KEY_UP])
 	_add_key_action("move_down", [KEY_S, KEY_DOWN])
 	_add_key_action("move_left", [KEY_A, KEY_LEFT])
 	_add_key_action("move_right", [KEY_D, KEY_RIGHT])
+	_add_key_action("interact", [KEY_E, KEY_ENTER, KEY_SPACE])
+	_add_key_action("pause", [KEY_ESCAPE])
+	_add_key_action("quick_save", [KEY_F5])
+	_add_key_action("quick_load", [KEY_F9])
 
 
 func _add_key_action(action_name: String, keycodes: Array) -> void:
@@ -91,7 +133,6 @@ func _draw() -> void:
 	draw_circle(head_center, 10.8, Color("#59445f"))
 
 	if facing_direction.y < -0.45:
-		# Back-facing: long hair and a small ribbon.
 		var back_hair := PackedVector2Array([
 			Vector2(-8, -15 + bob),
 			Vector2(8, -15 + bob),
