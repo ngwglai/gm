@@ -24,9 +24,9 @@ func _run_tests() -> void:
 	var original_flags: Dictionary = GameState.flags.duplicate(true)
 
 	# Exercise real map nodes and the player's Area2D interaction detector.
-	var bedroom: Node2D = load("res://scenes/maps/bedroom.tscn").instantiate()
+	var bedroom: Node2D = load("res://scenes/maps/bedroom.tscn").instantiate() as Node2D
 	add_child(bedroom)
-	var player: CharacterBody2D = load("res://scenes/characters/player.tscn").instantiate()
+	var player: CharacterBody2D = load("res://scenes/characters/player.tscn").instantiate() as CharacterBody2D
 	player.position = Vector2(555, 420)
 	add_child(player)
 	await get_tree().physics_frame
@@ -38,17 +38,17 @@ func _run_tests() -> void:
 	var nearby: Area2D = player.call("get_nearby_interactable") as Area2D
 	_check(nearby != null and nearby.name == "丽薇雅", "player detects nearest NPC")
 
-	var corridor: Node2D = load("res://scenes/maps/palace_corridor.tscn").instantiate()
+	var corridor: Node2D = load("res://scenes/maps/palace_corridor.tscn").instantiate() as Node2D
 	add_child(corridor)
 	_check(corridor.get_node_or_null("Spawns/from_bedroom") != null, "corridor bedroom entrance spawn")
 	_check(corridor.get_node_or_null("Spawns/from_gallery") != null, "corridor gallery entrance spawn")
 
-	var gallery: Node2D = load("res://scenes/maps/collection_gallery.tscn").instantiate()
+	var gallery: Node2D = load("res://scenes/maps/collection_gallery.tscn").instantiate() as Node2D
 	add_child(gallery)
 	_check(gallery.get_node_or_null("Spawns/from_corridor") != null, "gallery corridor entrance spawn")
 
 	GameState.map_change_requested.connect(_capture_map_change)
-	var bedroom_door: Area2D = bedroom.get_node("卧室门")
+	var bedroom_door: Area2D = bedroom.get_node("卧室门") as Area2D
 	bedroom_door.call("interact")
 	_check(_map_change_requests.size() == 1, "door emits map transition request")
 	_check(_map_change_requests[0][0] == "corridor", "door targets connected corridor")
@@ -81,11 +81,11 @@ func _run_tests() -> void:
 	_check(DialogueManager.get_current_line().get("text", "").contains("杯子"), "choice branches to next dialogue")
 	DialogueManager.cancel()
 
-	var water_cup: Area2D = bedroom.get_node("温水杯")
+	var water_cup: Area2D = bedroom.get_node("温水杯") as Area2D
 	water_cup.call("interact")
 	_check(GameState.get_flag("water_brought", false), "care interaction sets water flag")
 	DialogueManager.cancel()
-	var livia: Area2D = bedroom.get_node("丽薇雅")
+	var livia: Area2D = bedroom.get_node("丽薇雅") as Area2D
 	livia.call("interact")
 	_check(DialogueManager.get_current_line().get("text", "").contains("已经把水递给她"), "NPC dialogue changes after story flag")
 	DialogueManager.cancel()
