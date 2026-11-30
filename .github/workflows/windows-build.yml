@@ -1,0 +1,76 @@
+name: Godot Windows Build
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "project.godot"
+      - "export_presets.cfg"
+      - "scenes/**"
+      - "scripts/**"
+      - "assets/**"
+      - "data/**"
+      - ".github/workflows/**"
+  pull_request:
+    paths:
+      - "project.godot"
+      - "export_presets.cfg"
+      - "scenes/**"
+      - "scripts/**"
+      - "assets/**"
+      - "data/**"
+      - ".github/workflows/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-build:
+    name: Validate and export Windows x86_64
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Godot 4.7.2
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+          use-dotnet: false
+          include-templates: true
+          cache: true
+
+      - name: Show engine version
+        shell: pwsh
+        run: godot --version
+
+      - name: Import and validate project
+        shell: pwsh
+        run: godot --headless --editor --path . --quit
+
+      - name: Run startup smoke test
+        shell: pwsh
+        run: godot --headless --path . --quit-after 5
+
+      - name: Export Windows client
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path build | Out-Null
+          godot --headless --path . --export-release "Windows Desktop" build/GM.exe
+
+      - name: Package Windows client
+        shell: pwsh
+        run: |
+          Compress-Archive -Path build/* -DestinationPath build/GM-Windows-x64.zip -Force
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GM-Windows-x64
+          path: build/GM-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 7
