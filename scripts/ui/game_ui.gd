@@ -2,6 +2,7 @@ extends CanvasLayer
 
 signal save_slot_requested(slot: int)
 signal load_slot_requested(slot: int)
+signal load_autosave_requested
 signal resume_requested
 
 var _interaction_label: Label
@@ -17,6 +18,7 @@ var _pause_panel: PanelContainer
 var _slot_labels: Array[Label] = []
 var _slot_load_buttons: Array[Button] = []
 var _autosave_label: Label
+var _autosave_button: Button
 
 
 func _ready() -> void:
@@ -161,8 +163,8 @@ func _create_dialogue_panel() -> void:
 
 func _create_pause_panel() -> void:
 	_pause_panel = PanelContainer.new()
-	_pause_panel.position = Vector2(370, 135)
-	_pause_panel.size = Vector2(540, 450)
+	_pause_panel.position = Vector2(370, 110)
+	_pause_panel.size = Vector2(540, 500)
 	_pause_panel.visible = false
 	_pause_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.13, 0.12, 0.17, 0.98)))
 	add_child(_pause_panel)
@@ -224,6 +226,12 @@ func _create_pause_panel() -> void:
 	var button_row := HBoxContainer.new()
 	button_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	content.add_child(button_row)
+
+	_autosave_button = Button.new()
+	_autosave_button.text = "读取自动存档"
+	_autosave_button.custom_minimum_size = Vector2(150, 42)
+	_autosave_button.pressed.connect(func() -> void: load_autosave_requested.emit())
+	button_row.add_child(_autosave_button)
 
 	var resume_button := Button.new()
 	resume_button.text = "继续游戏"
@@ -303,6 +311,9 @@ func _refresh_save_slots() -> void:
 		]
 	else:
 		_autosave_label.text = "自动存档：暂无"
+		_autosave_button.disabled = true
+		return
+	_autosave_button.disabled = false
 
 
 func _make_panel_style(background: Color) -> StyleBoxFlat:
