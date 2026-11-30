@@ -58,11 +58,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("quick_save"):
 		if not DialogueManager.is_active() and not GameState.is_paused:
-			_save_slot_requested(1)
+			_on_save_slot_requested(1)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("quick_load"):
 		if not DialogueManager.is_active() and not GameState.is_paused:
-			_load_slot_requested(1)
+			_on_load_slot_requested(1)
 		get_viewport().set_input_as_handled()
 
 
