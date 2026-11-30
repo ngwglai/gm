@@ -1,0 +1,204 @@
+{
+  "dialogues": {
+    "livia_intro": {
+      "lines": [
+        {
+          "speaker": "丽薇雅",
+          "portrait": "livia",
+          "expression": "concerned",
+          "text": "你来得正好。奈莉茜小姐从早上开始就一直发烧，到现在还没有什么精神。"
+        },
+        {
+          "speaker": "丽薇雅",
+          "portrait": "livia",
+          "expression": "gentle",
+          "text": "医生说她需要好好休息，暂时不要下床。我一直守在这里，不过还是有些忙不过来。"
+        },
+        {
+          "speaker": "丽薇雅",
+          "portrait": "livia",
+          "expression": "gentle",
+          "text": "床头柜上有一杯温水。可以帮我递给她吗？",
+          "choices": [
+            {
+              "text": "好，我去拿水。",
+              "set_flag": "promised_water",
+              "next_dialogue": "livia_thanks"
+            },
+            {
+              "text": "她现在感觉怎么样？",
+              "next_dialogue": "livia_health"
+            },
+            {
+              "text": "我先看看房间。",
+              "next_dialogue": "livia_room"
+            }
+          ]
+        }
+      ]
+    },
+    "livia_thanks": {
+      "lines": [
+        {
+          "speaker": "丽薇雅",
+          "portrait": "livia",
+          "expression": "smile",
+          "text": "谢谢你。杯子就在床头柜上，小心一点，水还是温的。"
+        }
+      ]
+    },
+    "livia_health": {
+      "lines": [
+        {
+          "speaker": "丽薇雅",
+          "portrait": "livia",
+          "expression": "concerned",
+          "text": "她刚才醒过一次，说头有些晕。现在已经睡着了，最好不要吵醒她。"
+        },
+        {
+          "speaker": "丽薇雅",
+          "portrait": "livia",
+          "expression": "gentle",
+          "text": "如果能喝一点水，应该会舒服些。"
+        }
+      ]
+    },
+    "livia_room": {
+      "lines": [
+        {
+          "speaker": "丽薇雅",
+          "portrait": "livia",
+          "expression": "neutral",
+          "text": "这里是奈莉茜小姐平时休息的卧室。她很喜欢靠窗的位置，书桌上总是放着没看完的书。"
+        }
+      ]
+    },
+    "livia_after_water": {
+      "lines": [
+        {
+          "speaker": "丽薇雅",
+          "portrait": "livia",
+          "expression": "smile",
+          "text": "你已经把水递给她了吗？太好了。她刚才喝了几口，现在看起来安稳多了。"
+        },
+        {
+          "speaker": "丽薇雅",
+          "portrait": "livia",
+          "expression": "gentle",
+          "text": "今天就让她好好休息吧。等她睡醒，我再准备一些清淡的食物。"
+        }
+      ]
+    },
+    "nerisya_before_water": {
+      "lines": [
+        {
+          "speaker": "奈莉茜",
+          "portrait": "nerisya",
+          "expression": "tired",
+          "text": "……嗯？有人来了吗？"
+        },
+        {
+          "speaker": "奈莉茜",
+          "portrait": "nerisya",
+          "expression": "tired",
+          "text": "我有点口渴，不过现在不太想动。可以帮我拿一下水吗？"
+        }
+      ]
+    },
+    "nerisya_after_water": {
+      "lines": [
+        {
+          "speaker": "奈莉茜",
+          "portrait": "nerisya",
+          "expression": "smile",
+          "text": "水……谢谢你。喝了以后舒服一点了。"
+        },
+        {
+          "speaker": "奈莉茜",
+          "portrait": "nerisya",
+          "expression": "tired",
+          "text": "我还想再睡一会儿。等我醒来，再好好感谢你吧。",
+          "set_flag": "story_complete"
+        }
+      ]
+    },
+    "water_delivered": {
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "text": "你端起床头柜上的温水，轻轻放到了奈莉茜伸手就能拿到的位置。"
+        },
+        {
+          "speaker": "丽薇雅",
+          "portrait": "livia",
+          "expression": "smile",
+          "text": "谢谢你。接下来就让我来照顾她吧。"
+        }
+      ]
+    },
+    "water_already": {
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "text": "杯子已经空了。丽薇雅会再为奈莉茜准备新的温水。"
+        }
+      ]
+    },
+    "look_window": {
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "text": "窗外的庭院很安静。午后的阳光落在窗台上，房间里也因此显得暖洋洋的。"
+        }
+      ]
+    },
+    "look_bedside": {
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "text": "床头柜上放着药瓶、温度计和一杯温水。丽薇雅把需要的东西都整理得井井有条。"
+        }
+      ]
+    },
+    "look_desk": {
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "text": "书桌上摊着几本书，还有一张写到一半的便笺。看来奈莉茜原本有自己的安排。"
+        }
+      ]
+    },
+    "look_bookshelf": {
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "text": "书架上摆满了书。最靠外的一本书里夹着书签，似乎正读到一半。"
+        }
+      ]
+    },
+    "look_corridor": {
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "text": "走廊里很安静。远处的窗户透进柔和的光，墙上挂着王宫历代的肖像。"
+        }
+      ]
+    },
+    "look_gallery": {
+      "lines": [
+        {
+          "speaker": "旁白",
+          "portrait": "narrator",
+          "text": "这里陈列着王宫收藏的绘画和装饰品。走廊尽头仍然可以返回卧室区域。"
+        }
+      ]
+    }
+  }
+}
