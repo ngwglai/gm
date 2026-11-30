@@ -43,19 +43,31 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed("interact"):
-		return
 	if GameState.is_paused:
 		return
 
 	if DialogueManager.is_active():
-		DialogueManager.advance()
-	else:
+		var choices: Array = DialogueManager.get_current_choices()
+		if not choices.is_empty():
+			for index in range(mini(choices.size(), 3)):
+				if event.is_action_pressed("dialogue_choice_%d" % (index + 1)):
+					DialogueManager.choose_choice(index)
+					get_viewport().set_input_as_handled()
+					return
+			if event.is_action_pressed("interact"):
+				DialogueManager.choose_choice(0)
+				get_viewport().set_input_as_handled()
+			return
+		if event.is_action_pressed("interact"):
+			DialogueManager.advance()
+			get_viewport().set_input_as_handled()
+		return
+
+	if event.is_action_pressed("interact"):
 		var target := get_nearby_interactable()
 		if target != null:
 			target.call("interact")
-
-	get_viewport().set_input_as_handled()
+		get_viewport().set_input_as_handled()
 
 
 func get_nearby_interactable() -> Area2D:
@@ -80,6 +92,9 @@ func _register_input_actions() -> void:
 	_add_key_action("pause", [KEY_ESCAPE])
 	_add_key_action("quick_save", [KEY_F5])
 	_add_key_action("quick_load", [KEY_F9])
+	_add_key_action("dialogue_choice_1", [KEY_1])
+	_add_key_action("dialogue_choice_2", [KEY_2])
+	_add_key_action("dialogue_choice_3", [KEY_3])
 
 
 func _add_key_action(action_name: String, keycodes: Array) -> void:
