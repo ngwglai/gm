@@ -46,26 +46,39 @@ jobs:
 
       - name: Show engine version
         shell: pwsh
-        run: godot --version
+        run: |
+          $godot = Join-Path $env:USERPROFILE "godot\Godot_v4.7.2-stable_win64_console.exe"
+          if (-not (Test-Path $godot)) { throw "Godot console executable was not found: $godot" }
+          & $godot --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Import and validate project
         shell: pwsh
-        run: godot --headless --editor --path . --quit
+        run: |
+          $godot = Join-Path $env:USERPROFILE "godot\Godot_v4.7.2-stable_win64_console.exe"
+          & $godot --headless --editor --path . --quit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Run startup smoke test
         shell: pwsh
-        run: godot --headless --path . --quit-after 5
+        run: |
+          $godot = Join-Path $env:USERPROFILE "godot\Godot_v4.7.2-stable_win64_console.exe"
+          & $godot --headless --path . --quit-after 5
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Export Windows client
         shell: pwsh
         run: |
+          $godot = Join-Path $env:USERPROFILE "godot\Godot_v4.7.2-stable_win64_console.exe"
           New-Item -ItemType Directory -Force -Path build | Out-Null
-          godot --headless --path . --export-release "Windows Desktop" build/GM.exe
+          & $godot --headless --path . --export-release "Windows Desktop" build/GM.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path "build\GM.exe")) { throw "Godot did not create build/GM.exe" }
 
       - name: Package Windows client
         shell: pwsh
         run: |
-          Compress-Archive -Path build/* -DestinationPath build/GM-Windows-x64.zip -Force
+          Compress-Archive -Path build/GM.exe -DestinationPath build/GM-Windows-x64.zip -Force
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
