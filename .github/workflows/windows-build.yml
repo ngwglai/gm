@@ -46,33 +46,21 @@ jobs:
 
       - name: Show engine version
         shell: pwsh
-        run: |
-          $godot = Join-Path $env:USERPROFILE "godot\Godot_v4.7.2-stable_win64_console.exe"
-          if (-not (Test-Path $godot)) { throw "Godot console executable was not found: $godot" }
-          & $godot --version
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        run: ./scripts/ci/invoke-godot.ps1 -Arguments "--version"
 
       - name: Import and validate project
         shell: pwsh
-        run: |
-          $godot = Join-Path $env:USERPROFILE "godot\Godot_v4.7.2-stable_win64_console.exe"
-          & $godot --headless --editor --path . --quit
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        run: ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --editor --path . --quit"
 
       - name: Run startup smoke test
         shell: pwsh
-        run: |
-          $godot = Join-Path $env:USERPROFILE "godot\Godot_v4.7.2-stable_win64_console.exe"
-          & $godot --headless --path . --quit-after 5
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        run: ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --path . --quit-after 5"
 
       - name: Export Windows client
         shell: pwsh
         run: |
-          $godot = Join-Path $env:USERPROFILE "godot\Godot_v4.7.2-stable_win64_console.exe"
           New-Item -ItemType Directory -Force -Path build | Out-Null
-          & $godot --headless --path . --export-release "Windows Desktop" build/GM.exe
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./scripts/ci/invoke-godot.ps1 -Arguments '--headless --path . --export-release "Windows Desktop" build/GM.exe'
           if (-not (Test-Path "build\GM.exe")) { throw "Godot did not create build/GM.exe" }
 
       - name: Package Windows client
