@@ -63,15 +63,10 @@ jobs:
           ./scripts/ci/invoke-godot.ps1 -Arguments '--headless --path . --export-release "Windows Desktop" build/GM.exe'
           if (-not (Test-Path "build\GM.exe")) { throw "Godot did not create build/GM.exe" }
 
-      - name: Package Windows client
-        shell: pwsh
-        run: |
-          Compress-Archive -Path build/GM.exe -DestinationPath build/GM-Windows-x64.zip -Force
-
-      - name: Upload build artifact
+      - name: Upload Windows client
         uses: actions/upload-artifact@v4
         with:
           name: GM-Windows-x64
-          path: build/GM-Windows-x64.zip
+          path: build/GM.exe
           if-no-files-found: error
           retention-days: 7
