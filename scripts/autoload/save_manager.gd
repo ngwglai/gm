@@ -5,6 +5,16 @@ const SAVE_VERSION := 1
 const FIRST_SLOT := 1
 const LAST_SLOT := 3
 
+var _storage_directory_override: String = ""
+
+
+func set_storage_directory_override(path: String) -> void:
+	_storage_directory_override = path
+
+
+func reset_storage_directory_override() -> void:
+	_storage_directory_override = ""
+
 
 func save_slot(slot: int, payload: Dictionary) -> bool:
 	if slot < FIRST_SLOT or slot > LAST_SLOT:
@@ -47,8 +57,15 @@ func get_autosave_summary() -> Dictionary:
 	return _summarize(load_autosave())
 
 
+func delete_autosave() -> bool:
+	var path := _autosave_path()
+	if not FileAccess.file_exists(path):
+		return true
+	return DirAccess.remove_absolute(ProjectSettings.globalize_path(path)) == OK
+
+
 func _write_save(path: String, payload: Dictionary) -> bool:
-	var absolute_directory := ProjectSettings.globalize_path(SAVE_DIRECTORY)
+	var absolute_directory := ProjectSettings.globalize_path(_storage_directory())
 	var directory_error := DirAccess.make_dir_recursive_absolute(absolute_directory)
 	if directory_error != OK and directory_error != ERR_ALREADY_EXISTS:
 		push_error("Could not create save directory. Error: %s" % directory_error)
@@ -103,8 +120,12 @@ func _summarize(data: Dictionary) -> Dictionary:
 
 
 func _slot_path(slot: int) -> String:
-	return "%s/slot_%d.json" % [SAVE_DIRECTORY, slot]
+	return "%s/slot_%d.json" % [_storage_directory(), slot]
 
 
 func _autosave_path() -> String:
-	return SAVE_DIRECTORY + "/autosave.json"
+	return _storage_directory() + "/autosave.json"
+
+
+func _storage_directory() -> String:
+	return _storage_directory_override if not _storage_directory_override.is_empty() else SAVE_DIRECTORY
