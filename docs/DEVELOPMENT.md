@@ -47,6 +47,6 @@ The export preset is stored in `export_presets.cfg`.
 - [x] Main scene and bedroom prototype map
 - [x] Q-style placeholder player with eight-direction movement
 - [x] Static collision for room boundaries and furniture
-- [ ] CI run verified
-- [ ] Windows build artifact verified
+- [x] CI run verified (Godot 4.7.2)
+- [x] Windows x86_64 build artifact generated (39.1 MB ZIP; 7-day retention)
 - [ ] Visual playtest on Windows
