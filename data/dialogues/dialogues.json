@@ -85,7 +85,53 @@
           "speaker": "丽薇雅",
           "portrait": "livia",
           "expression": "gentle",
-          "text": "今天就让她好好休息吧。等她睡醒，我再准备一些清淡的食物。"
+          "text": "今天就让她好好休息吧。等她睡醒，我再准备一些清淡的食物。",
+          "choices": [
+            {
+              "text": "我会在附近等着。",
+              "requires_flag": "water_brought",
+              "next_dialogue": "livia_stay"
+            },
+            {
+              "text": "我先去走廊看看。",
+              "forbids_flag": "story_complete",
+              "next_dialogue": "livia_corridor"
+            },
+            {
+              "text": "让她好好休息吧。",
+              "next_dialogue": "livia_rest"
+            }
+          ]
+        }
+      ]
+    },
+    "livia_stay": {
+      "lines": [
+        {
+          "speaker": "丽薇雅",
+          "portrait": "livia",
+          "expression": "smile",
+          "text": "那就麻烦你了。她醒来的时候，看到熟悉的人会安心一些。"
+        }
+      ]
+    },
+    "livia_corridor": {
+      "lines": [
+        {
+          "speaker": "丽薇雅",
+          "portrait": "livia",
+          "expression": "gentle",
+          "text": "好的。走廊很安静，如果你看到其他女仆，也请告诉她们今天尽量放轻脚步。"
+        }
+      ]
+    },
+    "livia_rest": {
+      "lines": [
+        {
+          "speaker": "丽薇雅",
+          "portrait": "livia",
+          "expression": "gentle",
+          "text": "嗯，等她醒来以后再说吧。谢谢你今天帮忙。"
         }
       ]
     },
