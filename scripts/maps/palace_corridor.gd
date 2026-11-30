@@ -74,10 +74,8 @@ func _add_spawn(parent: Node2D, spawn_name: String, spawn_position: Vector2) -> 
 
 
 func _create_collision() -> void:
-	_add_blocker(Rect2(0, 0, 565, 90), "NorthWallLeft")
-	_add_blocker(Rect2(715, 0, 565, 90), "NorthWallRight")
-	_add_blocker(Rect2(0, 630, 565, 90), "SouthWallLeft")
-	_add_blocker(Rect2(715, 630, 565, 90), "SouthWallRight")
+	_add_blocker(Rect2(0, 0, 1280, 90), "NorthWall")
+	_add_blocker(Rect2(0, 630, 1280, 90), "SouthWall")
 	_add_blocker(Rect2(0, 90, 40, 540), "WestWall")
 	_add_blocker(Rect2(1240, 90, 40, 540), "EastWall")
 	_add_blocker(Rect2(54, 290, 52, 255), "WestColumn")

@@ -6,7 +6,7 @@
           "speaker": "丽薇雅",
           "portrait": "livia",
           "expression": "concerned",
-          "text": "你来得正好。奈莉茜小姐从早上开始就一直发烧，到现在还没有什么精神。"
+          "text": "诺娅，你来得正好。奈莉茜小姐从早上开始就一直发烧，到现在还没有什么精神。"
         },
         {
           "speaker": "丽薇雅",
@@ -44,6 +44,12 @@
           "portrait": "livia",
           "expression": "smile",
           "text": "谢谢你。杯子就在床头柜上，小心一点，水还是温的。"
+        },
+        {
+          "speaker": "诺娅",
+          "portrait": "noa",
+          "expression": "smile",
+          "text": "放心交给我吧！我会小声一点的。"
         }
       ]
     },
@@ -157,7 +163,7 @@
           "speaker": "奈莉茜",
           "portrait": "nerisya",
           "expression": "smile",
-          "text": "水……谢谢你。喝了以后舒服一点了。"
+          "text": "诺娅……谢谢你。喝了以后舒服一点了。"
         },
         {
           "speaker": "奈莉茜",
@@ -173,13 +179,19 @@
         {
           "speaker": "旁白",
           "portrait": "narrator",
-          "text": "你端起床头柜上的温水，轻轻放到了奈莉茜伸手就能拿到的位置。"
+          "text": "诺娅端起床头柜上的温水，轻轻放到了奈莉茜伸手就能拿到的位置。"
         },
         {
           "speaker": "丽薇雅",
           "portrait": "livia",
           "expression": "smile",
           "text": "谢谢你。接下来就让我来照顾她吧。"
+        },
+        {
+          "speaker": "诺娅",
+          "portrait": "noa",
+          "expression": "gentle",
+          "text": "小姐好好休息，有什么需要就叫我哦。"
         }
       ]
     },

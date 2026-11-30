@@ -83,6 +83,7 @@ func _change_map(map_id: String, spawn_id: String, write_autosave: bool = true) 
 		return
 
 	if _current_map != null:
+		map_container.remove_child(_current_map)
 		_current_map.queue_free()
 
 	_current_map = MAP_SCENES[map_id].instantiate() as Node2D
@@ -109,6 +110,7 @@ func _change_map(map_id: String, spawn_id: String, write_autosave: bool = true) 
 func _capture_save_data() -> Dictionary:
 	return {
 		"map_id": GameState.current_map_id,
+		"character_id": "noa",
 		"player_position": [player.global_position.x, player.global_position.y],
 		"flags": GameState.flags.duplicate(true)
 	}
@@ -148,6 +150,7 @@ func _on_load_autosave_requested() -> void:
 
 func _restore_save_data(data: Dictionary) -> void:
 	GameState.restore_flags(data.get("flags", {}))
+	game_ui.refresh_objective()
 	var map_id: String = str(data.get("map_id", "bedroom"))
 	if not MAP_SCENES.has(map_id):
 		map_id = "bedroom"
@@ -155,7 +158,9 @@ func _restore_save_data(data: Dictionary) -> void:
 	_change_map(map_id, "player_start", false)
 	var saved_position: Variant = data.get("player_position", [])
 	if saved_position is Array and saved_position.size() >= 2:
-		player.global_position = Vector2(float(saved_position[0]), float(saved_position[1]))
+		var restored := Vector2(float(saved_position[0]), float(saved_position[1]))
+		if restored.is_finite() and Rect2(50, 100, 1180, 540).has_point(restored):
+			player.global_position = restored
 
 	player.velocity = Vector2.ZERO
 	GameState.is_paused = false

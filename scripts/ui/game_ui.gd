@@ -6,6 +6,7 @@ signal load_autosave_requested
 signal resume_requested
 
 var _interaction_label: Label
+var _objective_label: Label
 var _toast_label: Label
 var _toast_time: float = 0.0
 var _dialogue_panel: PanelContainer
@@ -41,6 +42,17 @@ func _process(delta: float) -> void:
 func set_interaction_prompt(prompt: String) -> void:
 	_interaction_label.visible = not prompt.is_empty() and not DialogueManager.is_active() and not GameState.is_paused
 	_interaction_label.text = prompt
+
+
+func refresh_objective() -> void:
+	if GameState.get_flag("story_complete", false):
+		_objective_label.text = "今日纪事 · 已完成\n奈莉茜已经休息，可以自由探索。"
+	elif GameState.get_flag("water_brought", false):
+		_objective_label.text = "照顾奈莉茜\n到床边和奈莉茜交谈。"
+	elif GameState.get_flag("promised_water", false):
+		_objective_label.text = "照顾奈莉茜\n调查床头柜上的温水杯。"
+	else:
+		_objective_label.text = "今日纪事 · 今天也要乖乖躺着\n与丽薇雅交谈，了解情况。"
 
 
 func show_toast(message: String, duration: float = 2.4) -> void:
@@ -79,10 +91,22 @@ func _create_hud() -> void:
 	help_panel.add_child(help_margin)
 
 	var help_label := Label.new()
-	help_label.text = "GM · 王宫日常\nWASD 移动   E 交互/继续   1-3 选项   Esc 菜单   F5/F9 存读档"
+	help_label.text = "GM · 王宫日常  /  当前角色：诺娅\nWASD 移动   E 交互/继续   1-3 选项   Esc 菜单   F5/F9 存读档"
 	help_label.add_theme_font_size_override("font_size", 14)
 	help_label.add_theme_color_override("font_color", Color("#f8f0e8"))
 	help_margin.add_child(help_label)
+
+	var objective_panel := PanelContainer.new()
+	objective_panel.position = Vector2(868, 22)
+	objective_panel.custom_minimum_size = Vector2(390, 78)
+	objective_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	objective_panel.add_theme_stylebox_override("panel", _make_panel_style(Color("#424459")))
+	add_child(objective_panel)
+	_objective_label = Label.new()
+	_objective_label.add_theme_font_size_override("font_size", 16)
+	objective_panel.add_child(_objective_label)
+	GameState.flag_changed.connect(func(_key: String, _value: Variant) -> void: refresh_objective())
+	refresh_objective()
 
 	_interaction_label = Label.new()
 	_interaction_label.position = Vector2(24, 656)
@@ -106,8 +130,8 @@ func _create_hud() -> void:
 
 func _create_dialogue_panel() -> void:
 	_dialogue_panel = PanelContainer.new()
-	_dialogue_panel.position = Vector2(36, 500)
-	_dialogue_panel.size = Vector2(1208, 184)
+	_dialogue_panel.position = Vector2(36, 480)
+	_dialogue_panel.size = Vector2(1208, 212)
 	_dialogue_panel.visible = false
 	_dialogue_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.12, 0.105, 0.16, 0.96)))
 	add_child(_dialogue_panel)
@@ -121,7 +145,7 @@ func _create_dialogue_panel() -> void:
 	outer_margin.add_child(row)
 
 	var portrait_panel := PanelContainer.new()
-	portrait_panel.custom_minimum_size = Vector2(112, 136)
+	portrait_panel.custom_minimum_size = Vector2(152, 152)
 	portrait_panel.add_theme_stylebox_override("panel", _make_panel_style(Color("#76617f")))
 	row.add_child(portrait_panel)
 
@@ -131,7 +155,7 @@ func _create_dialogue_panel() -> void:
 	portrait_panel.add_child(portrait_content)
 
 	_portrait_texture = TextureRect.new()
-	_portrait_texture.custom_minimum_size = Vector2(88, 96)
+	_portrait_texture.custom_minimum_size = Vector2(132, 132)
 	_portrait_texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_portrait_texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	portrait_content.add_child(_portrait_texture)
@@ -153,7 +177,7 @@ func _create_dialogue_panel() -> void:
 	content.add_child(_speaker_label)
 
 	_dialogue_text = Label.new()
-	_dialogue_text.custom_minimum_size = Vector2(900, 70)
+	_dialogue_text.custom_minimum_size = Vector2(800, 70)
 	_dialogue_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_dialogue_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_dialogue_text.add_theme_font_size_override("font_size", 18)
@@ -257,8 +281,9 @@ func _on_dialogue_line_changed(line: Dictionary) -> void:
 	_dialogue_text.text = str(line.get("text", ""))
 	var portrait_id: String = str(line.get("portrait", ""))
 	var portrait_paths := {
-		"livia": "res://assets/portraits/livia.svg",
-		"nerisya": "res://assets/portraits/nerisya.svg"
+		"livia": "res://assets/portraits/livia.jpg",
+		"nerisya": "res://assets/portraits/nerisya.jpg",
+		"noa": "res://assets/portraits/noa.jpg"
 	}
 	var portrait_path: String = portrait_paths.get(portrait_id, "")
 	_portrait_texture.texture = load(portrait_path) if not portrait_path.is_empty() else null
@@ -275,12 +300,13 @@ func _on_dialogue_line_changed(line: Dictionary) -> void:
 
 func _on_choices_changed(choices: Array) -> void:
 	for child in _choices_container.get_children():
+		_choices_container.remove_child(child)
 		child.queue_free()
 
 	for index in range(choices.size()):
 		var choice: Dictionary = choices[index]
 		var button := Button.new()
-		button.text = str(choice.get("text", "继续"))
+		button.text = "%d. %s" % [index + 1, str(choice.get("text", "继续"))]
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.custom_minimum_size = Vector2(0, 38)
 		button.pressed.connect(_on_choice_pressed.bind(index))

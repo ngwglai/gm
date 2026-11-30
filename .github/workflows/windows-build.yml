@@ -59,6 +59,7 @@ jobs:
         run: ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --path . --quit-after 5"
 
       - name: Run P0 core tests
+        timeout-minutes: 3
         shell: pwsh
         run: ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --path . res://tests/test_core.tscn"
 

@@ -1,5 +1,8 @@
 extends CharacterBody2D
 
+const CharacterArt = preload("res://scripts/characters/character_art.gd")
+@export var character_id: String = "noa"
+
 @export_range(60.0, 420.0, 1.0) var move_speed: float = 220.0
 
 var facing_direction: Vector2 = Vector2.DOWN
@@ -43,7 +46,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if GameState.is_paused:
+	if GameState.is_paused or event.is_echo():
 		return
 
 	if DialogueManager.is_active():
@@ -55,7 +58,6 @@ func _unhandled_input(event: InputEvent) -> void:
 					get_viewport().set_input_as_handled()
 					return
 			if event.is_action_pressed("interact"):
-				DialogueManager.choose_choice(0)
 				get_viewport().set_input_as_handled()
 			return
 		if event.is_action_pressed("interact"):
@@ -109,78 +111,7 @@ func _add_key_action(action_name: String, keycodes: Array) -> void:
 
 
 func _draw() -> void:
-	var bob := sin(_walk_phase) * 1.4 if _is_moving else 0.0
-	var step := sin(_walk_phase) * 2.2 if _is_moving else 0.0
-	var head_center := Vector2(0, -12 + bob)
-
-	# Soft ground shadow.
-	draw_circle(Vector2(0, 20), 10.0, Color(0.22, 0.19, 0.24, 0.2))
-
-	# Feet and legs.
-	draw_line(
-		Vector2(-4, 11 + bob),
-		Vector2(-4 + step, 19 + bob),
-		Color("#6b5268"),
-		5.0
-	)
-	draw_line(
-		Vector2(4, 11 + bob),
-		Vector2(4 - step, 19 + bob),
-		Color("#6b5268"),
-		5.0
-	)
-	draw_circle(Vector2(-4 + step, 19 + bob), 3.2, Color("#f0d8cf"))
-	draw_circle(Vector2(4 - step, 19 + bob), 3.2, Color("#f0d8cf"))
-
-	# Simple dress silhouette.
-	var dress := PackedVector2Array([
-		Vector2(-7, -2 + bob),
-		Vector2(7, -2 + bob),
-		Vector2(11, 13 + bob),
-		Vector2(-11, 13 + bob)
-	])
-	draw_colored_polygon(dress, Color("#a98bc1"))
-	draw_line(Vector2(-7, 1 + bob), Vector2(-11, 8 + bob), Color("#f0d8cf"), 4.0)
-	draw_line(Vector2(7, 1 + bob), Vector2(11, 8 + bob), Color("#f0d8cf"), 4.0)
-	draw_line(Vector2(-7, 12 + bob), Vector2(7, 12 + bob), Color("#e8cfe9"), 2.0)
-
-	# Hair is drawn first so the face sits on top.
-	draw_circle(head_center, 10.8, Color("#59445f"))
-
-	if facing_direction.y < -0.45:
-		var back_hair := PackedVector2Array([
-			Vector2(-8, -15 + bob),
-			Vector2(8, -15 + bob),
-			Vector2(9, 1 + bob),
-			Vector2(5, 5 + bob),
-			Vector2(-5, 5 + bob),
-			Vector2(-9, 1 + bob)
-		])
-		draw_colored_polygon(back_hair, Color("#59445f"))
-		draw_circle(Vector2(0, -21 + bob), 3.0, Color("#e7c1d7"))
-	else:
-		var face_offset := Vector2.ZERO
-		if absf(facing_direction.x) > 0.45:
-			face_offset.x = signf(facing_direction.x) * 2.0
-
-		draw_circle(head_center + face_offset, 8.2, Color("#f3d4c3"))
-
-		if facing_direction.y > 0.45:
-			var fringe := PackedVector2Array([
-				Vector2(-9, -15 + bob),
-				Vector2(-5, -21 + bob),
-				Vector2(-1, -18 + bob),
-				Vector2(3, -21 + bob),
-				Vector2(9, -15 + bob),
-				Vector2(6, -11 + bob),
-				Vector2(2, -14 + bob),
-				Vector2(-2, -11 + bob),
-				Vector2(-6, -14 + bob)
-			])
-			draw_colored_polygon(fringe, Color("#59445f"))
-			draw_circle(Vector2(-3, -10 + bob), 1.0, Color("#493c4b"))
-			draw_circle(Vector2(3, -10 + bob), 1.0, Color("#493c4b"))
-		else:
-			var eye_x := 3.0 * signf(facing_direction.x)
-			draw_circle(Vector2(eye_x, -11 + bob), 1.0, Color("#493c4b"))
-			draw_circle(Vector2(-eye_x * 0.25, -20 + bob), 2.4, Color("#e7c1d7"))
+	var frame := 0
+	if _is_moving:
+		frame = [0, 1, 0, 2][int(_walk_phase / 2.0) % 4]
+	CharacterArt.draw_character(self, character_id, Vector2.ZERO, facing_direction, frame)

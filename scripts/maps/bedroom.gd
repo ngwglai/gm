@@ -1,5 +1,6 @@
 extends Node2D
 
+const CharacterArt = preload("res://scripts/characters/character_art.gd")
 const INTERACTABLE_SCRIPT = preload("res://scripts/interactable.gd")
 
 
@@ -85,39 +86,28 @@ func _draw() -> void:
 
 
 func _draw_nerisya_on_bed() -> void:
-	draw_circle(Vector2(250, 290), 27.0, Color("#59445f"))
-	draw_circle(Vector2(251, 294), 20.0, Color("#f3d4c3"))
-	draw_circle(Vector2(244, 291), 2.0, Color("#493c4b"))
-	draw_circle(Vector2(258, 291), 2.0, Color("#493c4b"))
-	draw_line(Vector2(246, 301), Vector2(255, 301), Color("#bd7d87"), 1.5)
-	var blanket := PackedVector2Array([
-		Vector2(268, 280),
-		Vector2(354, 284),
-		Vector2(374, 330),
-		Vector2(360, 380),
-		Vector2(276, 380),
-		Vector2(260, 334)
-	])
-	draw_colored_polygon(blanket, Color("#9c85b1"))
-	draw_line(Vector2(274, 337), Vector2(365, 337), Color("#cbb7d8"), 3.0)
+	# A resting character, with her blue hair visible above the blanket.
+	draw_ellipse_hair()
+	draw_circle(Vector2(185, 304), 23, Color("#ffe2d5"))
+	draw_arc(Vector2(179, 307), 5, 0.2, 2.9, 12, Color("#7891be"), 2, true)
+	draw_arc(Vector2(193, 307), 5, 0.2, 2.9, 12, Color("#7891be"), 2, true)
+	draw_line(Vector2(181, 316), Vector2(187, 316), Color("#b98089"), 1.5, true)
+	draw_colored_polygon(PackedVector2Array([Vector2(158, 300), Vector2(163, 279), Vector2(182, 275), Vector2(207, 283), Vector2(209, 300), Vector2(192, 292), Vector2(186, 302), Vector2(176, 291)]), Color("#b6cef4"))
+	draw_circle(Vector2(165, 284), 5, Color("#f9f6ff"))
+	draw_rect(Rect2(207, 246, 165, 155), Color("#a9c3e8"))
+	draw_rect(Rect2(215, 254, 149, 139), Color("#e1edff"), false, 3)
+	draw_line(Vector2(220, 333), Vector2(359, 333), Color("#d7e5fa"), 4)
+
+
+func draw_ellipse_hair() -> void:
+	draw_circle(Vector2(183, 302), 31, Color("#8ca6d2"))
+	draw_circle(Vector2(185, 298), 29, Color("#b6cef4"))
+	draw_colored_polygon(PackedVector2Array([Vector2(157, 298), Vector2(145, 348), Vector2(170, 361), Vector2(205, 350), Vector2(212, 296)]), Color("#b6cef4"))
+	draw_line(Vector2(157, 307), Vector2(154, 341), Color("#dbeaff"), 3, true)
 
 
 func _draw_livia(center: Vector2) -> void:
-	draw_circle(center + Vector2(0, 20), 12.0, Color(0.2, 0.17, 0.22, 0.18))
-	draw_line(center + Vector2(-4, 9), center + Vector2(-5, 20), Color("#6b5268"), 5.0)
-	draw_line(center + Vector2(4, 9), center + Vector2(5, 20), Color("#6b5268"), 5.0)
-	var dress := PackedVector2Array([
-		center + Vector2(-8, -5),
-		center + Vector2(8, -5),
-		center + Vector2(13, 13),
-		center + Vector2(-13, 13)
-	])
-	draw_colored_polygon(dress, Color("#71899b"))
-	draw_circle(center + Vector2(0, -17), 11.0, Color("#59445f"))
-	draw_circle(center + Vector2(0, -15), 8.0, Color("#f3d4c3"))
-	draw_circle(center + Vector2(-3, -15), 1.0, Color("#493c4b"))
-	draw_circle(center + Vector2(3, -15), 1.0, Color("#493c4b"))
-	draw_circle(center + Vector2(-8, -20), 4.0, Color("#e7c1d7"))
+	CharacterArt.draw_character(self, "livia", center, Vector2.DOWN)
 
 
 func _create_spawns() -> void:
@@ -139,9 +129,11 @@ func _create_collision() -> void:
 	_add_blocker(Rect2(0, 0, 1280, 80), "NorthWall")
 	_add_blocker(Rect2(0, 80, 40, 600), "WestWall")
 	_add_blocker(Rect2(1240, 80, 40, 600), "EastWall")
-	_add_blocker(Rect2(0, 680, 570, 40), "SouthWallLeft")
-	_add_blocker(Rect2(710, 680, 570, 40), "SouthWallRight")
+	_add_blocker(Rect2(0, 680, 1280, 40), "SouthWall")
 	_add_blocker(Rect2(100, 226, 292, 198), "Bed")
+	_add_blocker(Rect2(410, 260, 90, 70), "BedsideTable")
+	_add_blocker(Rect2(542, 365, 26, 28), "LiviaBody")
+	_add_blocker(Rect2(930, 555, 45, 32), "Plant")
 	_add_blocker(Rect2(900, 198, 230, 90), "Desk")
 	_add_blocker(Rect2(1080, 420, 112, 135), "Bookcase")
 

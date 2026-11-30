@@ -94,6 +94,13 @@ func _run_tests() -> void:
 	main_game.queue_free()
 	await get_tree().process_frame
 
+	_check(ResourceLoader.exists("res://assets/portraits/noa.jpg"), "Noa reference portrait imported")
+	_check(ResourceLoader.exists("res://assets/portraits/livia.jpg"), "Livia reference portrait imported")
+	_check(ResourceLoader.exists("res://assets/portraits/nerisya.jpg"), "Nerisya reference portrait imported")
+	_check(ResourceLoader.exists("res://assets/characters/noa.svg"), "Noa sprite atlas imported")
+	_check(ResourceLoader.exists("res://assets/characters/livia.svg"), "Livia sprite atlas imported")
+	_check(ResourceLoader.exists("res://assets/characters/nerisya.svg"), "Nerisya sprite atlas imported")
+
 	# Manual and automatic save serialization.
 	var test_payload := {
 		"map_id": "bedroom",

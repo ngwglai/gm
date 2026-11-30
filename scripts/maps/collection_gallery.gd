@@ -70,8 +70,9 @@ func _create_collision() -> void:
 	_add_blocker(Rect2(0, 0, 1280, 80), "NorthWall")
 	_add_blocker(Rect2(0, 80, 40, 600), "WestWall")
 	_add_blocker(Rect2(1240, 80, 40, 600), "EastWall")
-	_add_blocker(Rect2(0, 680, 570, 40), "SouthWallLeft")
-	_add_blocker(Rect2(710, 680, 570, 40), "SouthWallRight")
+	_add_blocker(Rect2(0, 680, 1280, 40), "SouthWall")
+	for x in [230, 640, 1050]:
+		_add_blocker(Rect2(x - 42, 416, 84, 126), "DisplayPedestal_%d" % x)
 
 
 func _add_blocker(rect: Rect2, blocker_name: String) -> void:
