@@ -1,0 +1,13 @@
+# Godot generated files
+.godot/
+.import/
+
+# Export output
+build/
+export.cfg
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
