@@ -48,7 +48,7 @@ GitHub Actions runs on game-related pushes and pull requests:
 1. Installs the pinned Godot version and export templates.
 2. Imports the project and rejects script parse/load errors.
 3. Runs a short headless startup smoke test.
-4. Runs `tests/test_core.tscn` to check save/load and dialogue branching.
+4. Runs `tests/test_core.tscn` to check map links, interaction detection, save/load restoration, dialogue branching and conditional choices.
 5. Exports a Windows x86_64 executable and uploads it as a build artifact.
 
 ## Development rules
