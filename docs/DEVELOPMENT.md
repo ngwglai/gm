@@ -15,38 +15,46 @@ Do not upgrade the engine version during feature work. Engine upgrades should be
 ## Controls
 
 - Move: WASD or arrow keys.
-- The movement actions are registered by the player script at runtime so the initial prototype does not depend on manually editing Input Map settings.
+- Interact / advance dialogue: E, Enter or Space.
+- Dialogue choices: 1–3, or click the on-screen buttons.
+- Pause menu: Esc.
+- Quick save: F5 (manual slot 1).
+- Quick load: F9 (manual slot 1).
+
+## Save data
+
+Save files are stored under Godot's per-user `user://saves/` directory:
+
+- `slot_1.json` through `slot_3.json`: manual save slots.
+- `autosave.json`: automatic save.
+
+Saved state includes the map id, player position and story flags. Automatic saves are written after map transitions, important story flags, every 30 seconds and on window close.
+
+## Architecture
+
+- `scripts/autoload/game_state.gd`: global map, pause and story-flag state.
+- `scripts/autoload/dialogue_manager.gd`: JSON-backed dialogue playback and branching.
+- `scripts/autoload/save_manager.gd`: manual and automatic save files.
+- `scripts/interactable.gd`: shared interaction behavior for NPCs, props and doors.
+- `scripts/main.gd`: map switching, save/load orchestration and HUD updates.
+- `scripts/ui/game_ui.gd`: dialogue, interaction, pause and save UI.
+- `scripts/maps/`: map drawing, collision, spawn points and placed interactables.
+- `data/dialogues/dialogues.json`: story dialogue and choice data.
 
 ## Automated checks
 
-The GitHub Actions workflow:
+GitHub Actions runs on game-related pushes and pull requests:
 
 1. Installs the pinned Godot version and export templates.
-2. Imports the project in headless editor mode.
+2. Imports the project and rejects script parse/load errors.
 3. Runs a short headless startup smoke test.
-4. Exports a Windows x86_64 build.
-5. Uploads a short-lived build artifact.
-
-The export preset is stored in `export_presets.cfg`.
+4. Runs `tests/test_core.tscn` to check save/load and dialogue branching.
+5. Exports a Windows x86_64 executable and uploads it as a build artifact.
 
 ## Development rules
 
-- Keep gameplay logic in scripts and reusable scenes; avoid placing unrelated logic in the main scene.
-- Keep story text and event data separate from engine code when the dialogue system is introduced.
+- Keep gameplay logic in reusable scripts and scenes.
+- Keep story text and event data separate from engine code.
 - Keep generated editor cache (`.godot/`) and build output out of Git.
 - Validate changes with Godot, not only by reading GDScript.
-- Use placeholder visuals until movement, camera, collision, and scene layout have been tested.
 - Keep every milestone runnable on Windows.
-
-## Current milestone
-
-**M0 — Project bootstrap and movement prototype**
-
-- [x] Godot project configuration
-- [x] Windows x86_64 export preset
-- [x] Main scene and bedroom prototype map
-- [x] Q-style placeholder player with eight-direction movement
-- [x] Static collision for room boundaries and furniture
-- [x] CI run verified (Godot 4.7.2)
-- [x] Windows x86_64 build artifact generated (39.1 MB ZIP; 7-day retention)
-- [ ] Visual playtest on Windows
