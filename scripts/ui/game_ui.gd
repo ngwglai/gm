@@ -10,7 +10,8 @@ var _toast_label: Label
 var _toast_time: float = 0.0
 var _dialogue_panel: PanelContainer
 var _speaker_label: Label
-var _portrait_label: Label
+var _portrait_texture: TextureRect
+var _expression_label: Label
 var _dialogue_text: Label
 var _choices_container: HBoxContainer
 var _dialogue_hint: Label
@@ -124,12 +125,22 @@ func _create_dialogue_panel() -> void:
 	portrait_panel.add_theme_stylebox_override("panel", _make_panel_style(Color("#76617f")))
 	row.add_child(portrait_panel)
 
-	_portrait_label = Label.new()
-	_portrait_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_portrait_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_portrait_label.add_theme_font_size_override("font_size", 34)
-	_portrait_label.add_theme_color_override("font_color", Color("#fff2e9"))
-	portrait_panel.add_child(_portrait_label)
+	var portrait_content := VBoxContainer.new()
+	portrait_content.alignment = BoxContainer.ALIGNMENT_CENTER
+	portrait_content.add_theme_constant_override("separation", 2)
+	portrait_panel.add_child(portrait_content)
+
+	_portrait_texture = TextureRect.new()
+	_portrait_texture.custom_minimum_size = Vector2(88, 96)
+	_portrait_texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait_texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	portrait_content.add_child(_portrait_texture)
+
+	_expression_label = Label.new()
+	_expression_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_expression_label.add_theme_font_size_override("font_size", 12)
+	_expression_label.add_theme_color_override("font_color", Color("#fff2e9"))
+	portrait_content.add_child(_expression_label)
 
 	var content := VBoxContainer.new()
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -245,12 +256,20 @@ func _on_dialogue_line_changed(line: Dictionary) -> void:
 	_speaker_label.text = str(line.get("speaker", ""))
 	_dialogue_text.text = str(line.get("text", ""))
 	var portrait_id: String = str(line.get("portrait", ""))
-	var initials := {
-		"livia": "丽",
-		"nerisya": "奈",
-		"narrator": "旁"
+	var portrait_paths := {
+		"livia": "res://assets/portraits/livia.svg",
+		"nerisya": "res://assets/portraits/nerisya.svg"
 	}
-	_portrait_label.text = initials.get(portrait_id, "…")
+	var portrait_path: String = portrait_paths.get(portrait_id, "")
+	_portrait_texture.texture = load(portrait_path) if not portrait_path.is_empty() else null
+	var expression_names := {
+		"concerned": "担心",
+		"gentle": "温柔",
+		"smile": "微笑",
+		"tired": "疲惫",
+		"neutral": "平静"
+	}
+	_expression_label.text = expression_names.get(str(line.get("expression", "")), "")
 	_dialogue_hint.visible = line.get("choices", []).is_empty()
 
 
