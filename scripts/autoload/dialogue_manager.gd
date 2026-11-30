@@ -44,7 +44,7 @@ func start_dialogue(dialogue_id: String) -> bool:
 		return false
 
 	var dialogue: Dictionary = _dialogues[dialogue_id]
-	_lines = dialogue.get("lines", [])
+	_lines = dialogue.get("lines", []).duplicate(true)
 	if _lines.is_empty():
 		push_warning("Dialogue has no lines: " + dialogue_id)
 		return false
@@ -111,7 +111,7 @@ func _show_current_line() -> void:
 		_finish_dialogue()
 		return
 
-	_current_line = _lines[_line_index]
+	_current_line = _lines[_line_index].duplicate(true)
 	var flag_to_set: String = _current_line.get("set_flag", "")
 	if not flag_to_set.is_empty():
 		GameState.set_flag(flag_to_set, _current_line.get("flag_value", true))
