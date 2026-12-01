@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const CharacterArt = preload("res://scripts/characters/character_art.gd")
+
 signal save_slot_requested(slot: int)
 signal load_slot_requested(slot: int)
 signal load_autosave_requested
@@ -280,13 +282,7 @@ func _on_dialogue_line_changed(line: Dictionary) -> void:
 	_speaker_label.text = str(line.get("speaker", ""))
 	_dialogue_text.text = str(line.get("text", ""))
 	var portrait_id: String = str(line.get("portrait", ""))
-	var portrait_paths := {
-		"livia": "res://assets/portraits/livia.jpg",
-		"nerisya": "res://assets/portraits/nerisya.jpg",
-		"noa": "res://assets/portraits/noa.jpg"
-	}
-	var portrait_path: String = portrait_paths.get(portrait_id, "")
-	_portrait_texture.texture = load(portrait_path) if not portrait_path.is_empty() else null
+	_portrait_texture.texture = CharacterArt.portrait_texture(portrait_id)
 	var expression_names := {
 		"concerned": "担心",
 		"gentle": "温柔",
