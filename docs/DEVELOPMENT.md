@@ -37,7 +37,8 @@ Saved state includes the map id, player position and story flags. Automatic save
 - `scripts/autoload/save_manager.gd`: manual and automatic save files.
 - `scripts/interactable.gd`: shared interaction behavior for NPCs, props and doors.
 - `scripts/main.gd`: map switching, save/load orchestration and HUD updates.
-- `scripts/ui/game_ui.gd`: dialogue, interaction, pause and save UI.
+- `scripts/ui/game_ui.gd`: title menu, save selection, settings, dialogue, interaction, pause and save UI.
+- `user://settings.cfg`: local audio/display preferences, separate from game save slots.
 - `scripts/maps/`: map drawing, collision, spawn points and placed interactables.
 - `data/dialogues/dialogues.json`: story dialogue and choice data.
 
