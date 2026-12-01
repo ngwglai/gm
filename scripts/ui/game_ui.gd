@@ -145,7 +145,7 @@ func _create_dialogue_panel() -> void:
 	outer_margin.add_child(row)
 
 	var portrait_panel := PanelContainer.new()
-	portrait_panel.custom_minimum_size = Vector2(152, 152)
+	portrait_panel.custom_minimum_size = Vector2(176, 176)
 	portrait_panel.add_theme_stylebox_override("panel", _make_panel_style(Color("#76617f")))
 	row.add_child(portrait_panel)
 
@@ -155,9 +155,9 @@ func _create_dialogue_panel() -> void:
 	portrait_panel.add_child(portrait_content)
 
 	_portrait_texture = TextureRect.new()
-	_portrait_texture.custom_minimum_size = Vector2(132, 132)
+	_portrait_texture.custom_minimum_size = Vector2(156, 156)
 	_portrait_texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_portrait_texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_portrait_texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	portrait_content.add_child(_portrait_texture)
 
 	_expression_label = Label.new()
