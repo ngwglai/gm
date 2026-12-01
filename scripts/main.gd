@@ -18,6 +18,7 @@ const MAP_NAMES: Dictionary = {
 
 var _current_map: Node2D
 var _autosave_elapsed: float = 0.0
+var _game_started: bool = false
 
 
 func _ready() -> void:
@@ -29,14 +30,19 @@ func _ready() -> void:
 	game_ui.load_slot_requested.connect(_on_load_slot_requested)
 	game_ui.load_autosave_requested.connect(_on_load_autosave_requested)
 	game_ui.resume_requested.connect(_resume_game)
+	game_ui.new_game_requested.connect(_on_new_game_requested)
+	game_ui.continue_game_requested.connect(_on_continue_game_requested)
+	game_ui.title_load_slot_requested.connect(_on_title_load_slot_requested)
+	game_ui.return_to_title_requested.connect(_on_return_to_title_requested)
 
-	_change_map("bedroom", "player_start", false)
-	if SaveManager.load_autosave().is_empty():
-		_save_autosave()
-	game_ui.show_toast("《今天也要乖乖躺着》")
+	map_container.visible = false
+	player.visible = false
+	game_ui.show_title_menu(_has_continue_save())
 
 
 func _process(delta: float) -> void:
+	if not _game_started:
+		return
 	_autosave_elapsed += delta
 	if _autosave_elapsed >= 30.0:
 		_autosave_elapsed = 0.0
@@ -54,6 +60,8 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not _game_started:
+		return
 	if event.is_action_pressed("pause"):
 		if DialogueManager.is_active():
 			DialogueManager.cancel()
@@ -70,6 +78,67 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not DialogueManager.is_active() and not GameState.is_paused:
 			_on_load_slot_requested(1)
 		get_viewport().set_input_as_handled()
+
+
+func _has_continue_save() -> bool:
+	if not SaveManager.load_autosave().is_empty():
+		return true
+	for slot in range(1, 4):
+		if SaveManager.has_slot(slot):
+			return true
+	return false
+
+
+func _on_new_game_requested() -> void:
+	DialogueManager.cancel()
+	GameState.restore_flags({})
+	GameState.is_paused = false
+	_game_started = true
+	map_container.visible = true
+	player.visible = true
+	_change_map("bedroom", "player_start", false)
+	game_ui.hide_title_menu()
+	game_ui.hide_pause_menu()
+	game_ui.show_toast("《今天也要乖乖躺着》")
+	_save_autosave()
+
+
+func _on_continue_game_requested() -> void:
+	var data := SaveManager.load_autosave()
+	if data.is_empty():
+		for slot in range(1, 4):
+			data = SaveManager.load_slot(slot)
+			if not data.is_empty():
+				break
+	if data.is_empty():
+		game_ui.show_toast("没有可继续的存档")
+		game_ui.show_title_menu(false)
+		return
+	_restore_save_data(data)
+	game_ui.hide_title_menu()
+	game_ui.show_toast("已继续上次的游戏")
+
+
+func _on_title_load_slot_requested(slot: int) -> void:
+	var data := SaveManager.load_autosave() if slot == 0 else SaveManager.load_slot(slot)
+	if data.is_empty():
+		game_ui.show_toast("这个存档为空")
+		game_ui.show_title_menu(_has_continue_save())
+		return
+	_restore_save_data(data)
+	game_ui.hide_title_menu()
+	game_ui.show_toast("已读取游戏进度")
+
+
+func _on_return_to_title_requested() -> void:
+	_save_autosave()
+	DialogueManager.cancel()
+	GameState.is_paused = false
+	_game_started = false
+	map_container.visible = false
+	player.visible = false
+	game_ui.hide_pause_menu()
+	game_ui.show_title_menu(_has_continue_save())
 
 
 func _on_map_change_requested(map_id: String, spawn_id: String) -> void:
@@ -149,6 +218,9 @@ func _on_load_autosave_requested() -> void:
 
 
 func _restore_save_data(data: Dictionary) -> void:
+	_game_started = true
+	map_container.visible = true
+	player.visible = true
 	GameState.restore_flags(data.get("flags", {}))
 	game_ui.refresh_objective()
 	var map_id: String = str(data.get("map_id", "bedroom"))
