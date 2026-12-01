@@ -324,23 +324,23 @@ func _create_pause_panel() -> void:
 	_autosave_button.pressed.connect(func() -> void: load_autosave_requested.emit())
 	button_row.add_child(_autosave_button)
 
-\tvar resume_button := Button.new()
-\tresume_button.text = "继续游戏"
-\tresume_button.custom_minimum_size = Vector2(120, 42)
-\tresume_button.pressed.connect(func() -> void: resume_requested.emit())
-\tbutton_row.add_child(resume_button)
+	var resume_button := Button.new()
+	resume_button.text = "继续游戏"
+	resume_button.custom_minimum_size = Vector2(120, 42)
+	resume_button.pressed.connect(func() -> void: resume_requested.emit())
+	button_row.add_child(resume_button)
 
-\tvar settings_button := Button.new()
-\tsettings_button.text = "设置"
-\tsettings_button.custom_minimum_size = Vector2(100, 42)
-\tsettings_button.pressed.connect(func() -> void: show_settings_menu("pause"))
-\tbutton_row.add_child(settings_button)
+	var settings_button := Button.new()
+	settings_button.text = "设置"
+	settings_button.custom_minimum_size = Vector2(100, 42)
+	settings_button.pressed.connect(func() -> void: show_settings_menu("pause"))
+	button_row.add_child(settings_button)
 
-\tvar title_button := Button.new()
-\ttitle_button.text = "返回标题"
-\ttitle_button.custom_minimum_size = Vector2(120, 42)
-\ttitle_button.pressed.connect(func() -> void: return_to_title_requested.emit())
-\tbutton_row.add_child(title_button)
+	var title_button := Button.new()
+	title_button.text = "返回标题"
+	title_button.custom_minimum_size = Vector2(120, 42)
+	title_button.pressed.connect(func() -> void: return_to_title_requested.emit())
+	button_row.add_child(title_button)
 
 
 func _create_title_panel() -> void:
