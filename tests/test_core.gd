@@ -67,6 +67,13 @@ func _run_tests() -> void:
 	var main_game: Node2D = load("res://scenes/main.tscn").instantiate() as Node2D
 	add_child(main_game)
 	await get_tree().physics_frame
+	var main_ui = main_game.get_node("GameUI")
+	_check(not main_game.get("_game_started"), "game opens at title screen instead of entering gameplay")
+	_check(main_ui.call("is_title_menu_open"), "title menu is visible on startup")
+	main_game.call("_on_new_game_requested")
+	await get_tree().process_frame
+	_check(main_game.get("_game_started"), "new game enters gameplay")
+	_check(GameState.current_map_id == "bedroom", "new game starts in the bedroom")
 	var main_player: CharacterBody2D = main_game.get_node("Player") as CharacterBody2D
 	var map_container: Node2D = main_game.get_node("MapContainer") as Node2D
 	var active_map: Node2D = map_container.get_child(0) as Node2D
@@ -92,6 +99,14 @@ func _run_tests() -> void:
 	main_game.call("_on_load_slot_requested", 2)
 	_check(main_player.global_position.is_equal_approx(Vector2(333, 444)), "main scene restores saved player position")
 	_check(GameState.get_flag("main_test_flag", false), "main scene restores story flags")
+	main_game.call("_on_return_to_title_requested")
+	await get_tree().process_frame
+	_check(not main_game.get("_game_started"), "return-to-title suspends gameplay")
+	_check(main_ui.call("is_title_menu_open"), "return-to-title shows title menu")
+	main_game.call("_on_title_load_slot_requested", 2)
+	await get_tree().process_frame
+	_check(main_game.get("_game_started"), "title menu can load a manual save")
+	_check(main_player.global_position.is_equal_approx(Vector2(333, 444)), "title menu load restores saved position")
 	SaveManager.delete_slot(2)
 	main_game.queue_free()
 	await get_tree().process_frame
