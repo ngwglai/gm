@@ -101,6 +101,10 @@ func hide_title_menu() -> void:
 	_settings_panel.visible = false
 
 
+func is_title_menu_open() -> bool:
+	return _title_panel.visible
+
+
 func show_settings_menu(return_target: String = "title") -> void:
 	_settings_return_target = return_target
 	_title_panel.visible = false
