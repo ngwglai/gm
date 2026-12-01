@@ -97,9 +97,12 @@ func _run_tests() -> void:
 	_check(ResourceLoader.exists("res://assets/portraits/noa.jpg"), "Noa reference portrait imported")
 	_check(ResourceLoader.exists("res://assets/portraits/livia.jpg"), "Livia reference portrait imported")
 	_check(ResourceLoader.exists("res://assets/portraits/nerisya.jpg"), "Nerisya reference portrait imported")
-	_check(ResourceLoader.exists("res://assets/characters/noa.svg"), "Noa sprite atlas imported")
-	_check(ResourceLoader.exists("res://assets/characters/livia.svg"), "Livia sprite atlas imported")
-	_check(ResourceLoader.exists("res://assets/characters/nerisya.svg"), "Nerisya sprite atlas imported")
+	_check(ResourceLoader.exists("res://assets/characters/noa.webp"), "Noa sprite atlas imported")
+	_check(ResourceLoader.exists("res://assets/characters/livia.webp"), "Livia sprite atlas imported")
+	_check(ResourceLoader.exists("res://assets/characters/nerisya.webp"), "Nerisya ImageGen sprite imported")
+	_check(CharacterArt.texture_for("noa").get_width() == 64, "Noa sprite uses 64px atlas cells")
+	_check(CharacterArt.texture_for("livia").get_height() == 144, "Livia sprite contains front/back poses")
+	_check(CharacterArt.texture_for("nerisya").get_height() == 144, "Nerisya sprite contains front/back poses")
 
 	# Manual and automatic save serialization.
 	var test_payload := {
