@@ -86,24 +86,11 @@ func _draw() -> void:
 
 
 func _draw_nerisya_on_bed() -> void:
-	# A resting character, with her blue hair visible above the blanket.
-	draw_ellipse_hair()
-	draw_circle(Vector2(185, 304), 23, Color("#ffe2d5"))
-	draw_arc(Vector2(179, 307), 5, 0.2, 2.9, 12, Color("#7891be"), 2, true)
-	draw_arc(Vector2(193, 307), 5, 0.2, 2.9, 12, Color("#7891be"), 2, true)
-	draw_line(Vector2(181, 316), Vector2(187, 316), Color("#b98089"), 1.5, true)
-	draw_colored_polygon(PackedVector2Array([Vector2(158, 300), Vector2(163, 279), Vector2(182, 275), Vector2(207, 283), Vector2(209, 300), Vector2(192, 292), Vector2(186, 302), Vector2(176, 291)]), Color("#b6cef4"))
-	draw_circle(Vector2(165, 284), 5, Color("#f9f6ff"))
+	# The generated chibi face peeks out from the pillow; the blanket remains in front.
+	CharacterArt.draw_bed_head(self, "nerisya", Vector2(184, 306))
 	draw_rect(Rect2(207, 246, 165, 155), Color("#a9c3e8"))
 	draw_rect(Rect2(215, 254, 149, 139), Color("#e1edff"), false, 3)
 	draw_line(Vector2(220, 333), Vector2(359, 333), Color("#d7e5fa"), 4)
-
-
-func draw_ellipse_hair() -> void:
-	draw_circle(Vector2(183, 302), 31, Color("#8ca6d2"))
-	draw_circle(Vector2(185, 298), 29, Color("#b6cef4"))
-	draw_colored_polygon(PackedVector2Array([Vector2(157, 298), Vector2(145, 348), Vector2(170, 361), Vector2(205, 350), Vector2(212, 296)]), Color("#b6cef4"))
-	draw_line(Vector2(157, 307), Vector2(154, 341), Color("#dbeaff"), 3, true)
 
 
 func _draw_livia(center: Vector2) -> void:
