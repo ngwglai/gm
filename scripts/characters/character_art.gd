@@ -3,6 +3,10 @@ extends RefCounted
 const NOA: Texture2D = preload("res://assets/characters/noa.webp")
 const LIVIA: Texture2D = preload("res://assets/characters/livia.webp")
 const NERISYA: Texture2D = preload("res://assets/characters/nerisya.webp")
+const PORTRAIT_ATLAS: Texture2D = preload("res://assets/portraits/characters.webp")
+
+const CELL_SIZE := Vector2(32, 36)
+const PORTRAIT_SIZE := Vector2(96, 96)
 
 
 static func texture_for(character_id: String) -> Texture2D:
@@ -15,23 +19,56 @@ static func texture_for(character_id: String) -> Texture2D:
 			return NOA
 
 
-static func frame_region(direction: Vector2, _frame: int) -> Rect2:
-	# ImageGen atlas: front view in the upper half, back view in the lower half.
-	var row := 1 if direction.y < -0.35 else 0
-	return Rect2(0, row * 72, 64, 72)
+static func portrait_texture(character_id: String) -> Texture2D:
+	var column := -1
+	match character_id:
+		"noa":
+			column = 0
+		"livia":
+			column = 1
+		"nerisya":
+			column = 2
+	if column < 0:
+		return null
+
+	var portrait := AtlasTexture.new()
+	portrait.atlas = PORTRAIT_ATLAS
+	portrait.region = Rect2(Vector2(column * PORTRAIT_SIZE.x, 0), PORTRAIT_SIZE)
+	return portrait
 
 
-static func draw_character(canvas: CanvasItem, character_id: String, center: Vector2, direction: Vector2, frame: int = 0) -> void:
+static func frame_region(direction: Vector2, _frame: int = 0) -> Rect2:
+	var facing := direction.normalized()
+	if facing.is_zero_approx():
+		facing = Vector2.DOWN
+
+	# 2x2 Image2.6 atlas: front, left profile, right profile, back.
+	if absf(facing.x) > absf(facing.y):
+		if facing.x < 0.0:
+			return Rect2(Vector2(CELL_SIZE.x, 0), CELL_SIZE)
+		return Rect2(Vector2(0, CELL_SIZE.y), CELL_SIZE)
+	if facing.y < 0.0:
+		return Rect2(CELL_SIZE, CELL_SIZE)
+	return Rect2(Vector2.ZERO, CELL_SIZE)
+
+
+static func draw_character(
+	canvas: CanvasItem,
+	character_id: String,
+	center: Vector2,
+	direction: Vector2,
+	frame: int = 0
+) -> void:
 	var texture := texture_for(character_id)
 	var region := frame_region(direction, frame)
-	var bob := -1.0 if frame == 1 else 0.0
+	var bob := -1.5 if frame == 1 else (1.0 if frame == 2 else 0.0)
 	var destination := Rect2(center + Vector2(-31, -48 + bob), Vector2(62, 72))
+	canvas.draw_texture_rect_region(texture, destination, region)
 
-	# The generated sheet contains front/back poses. Mirror the front pose when walking left.
-	if direction.x < -0.35 and absf(direction.x) > absf(direction.y):
-		canvas.draw_set_transform(center, 0.0, Vector2(-1.0, 1.0))
-		destination.position = Vector2(-31, -48 + bob)
-		canvas.draw_texture_rect_region(texture, destination, region)
-		canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	else:
-		canvas.draw_texture_rect_region(texture, destination, region)
+
+static func draw_bed_head(canvas: CanvasItem, character_id: String, center: Vector2) -> void:
+	# Show the generated face and upper hair above the blanket, rather than a hand-drawn placeholder.
+	var texture := texture_for(character_id)
+	var source := Rect2(Vector2.ZERO, Vector2(32, 25))
+	var destination := Rect2(center + Vector2(-25, -30), Vector2(50, 39))
+	canvas.draw_texture_rect_region(texture, destination, source)
