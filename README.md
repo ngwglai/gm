@@ -53,7 +53,7 @@ GitHub Actions 会在游戏工程相关文件发生变化时：
 ```text
 gm/
 ├── .github/workflows/  # CI 与自动构建
-├── assets/             # SVG 头像与美术资源
+├── assets/             # ImageGen Q版角色、立绘头像与美术资源
 ├── data/               # JSON 剧情数据
 ├── docs/               # 设计与开发文档
 ├── scenes/             # Godot 场景
