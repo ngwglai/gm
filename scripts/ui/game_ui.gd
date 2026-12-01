@@ -6,6 +6,21 @@ signal save_slot_requested(slot: int)
 signal load_slot_requested(slot: int)
 signal load_autosave_requested
 signal resume_requested
+signal new_game_requested
+signal continue_game_requested
+signal title_load_slot_requested(slot: int)
+signal return_to_title_requested
+
+var _title_panel: PanelContainer
+var _title_continue_button: Button
+var _title_load_panel: PanelContainer
+var _title_load_buttons: Array[Button] = []
+var _title_autosave_button: Button
+var _settings_panel: PanelContainer
+var _settings_return_target: String = "title"
+var _master_volume_slider: HSlider
+var _master_volume_value: Label
+var _fullscreen_toggle: CheckButton
 
 var _interaction_label: Label
 var _objective_label: Label
@@ -29,6 +44,9 @@ func _ready() -> void:
 	_create_hud()
 	_create_dialogue_panel()
 	_create_pause_panel()
+	_create_title_panel()
+	_create_title_load_panel()
+	_create_settings_panel()
 	DialogueManager.line_changed.connect(_on_dialogue_line_changed)
 	DialogueManager.choices_changed.connect(_on_choices_changed)
 	DialogueManager.dialogue_finished.connect(_on_dialogue_finished)
@@ -66,6 +84,38 @@ func show_toast(message: String, duration: float = 2.4) -> void:
 func show_pause_menu() -> void:
 	_refresh_save_slots()
 	_pause_panel.visible = true
+
+
+func show_title_menu(has_continue: bool) -> void:
+	_pause_panel.visible = false
+	_title_load_panel.visible = false
+	_settings_panel.visible = false
+	_title_panel.visible = true
+	_title_continue_button.disabled = not has_continue
+	_refresh_title_load_slots()
+
+
+func hide_title_menu() -> void:
+	_title_panel.visible = false
+	_title_load_panel.visible = false
+	_settings_panel.visible = false
+
+
+func show_settings_menu(return_target: String = "title") -> void:
+	_settings_return_target = return_target
+	_title_panel.visible = false
+	_title_load_panel.visible = false
+	_pause_panel.visible = false
+	_settings_panel.visible = true
+	_load_settings()
+
+
+func _return_from_settings() -> void:
+	_settings_panel.visible = false
+	if _settings_return_target == "pause":
+		_pause_panel.visible = true
+	else:
+		_title_panel.visible = true
 
 
 func hide_pause_menu() -> void:
@@ -270,11 +320,262 @@ func _create_pause_panel() -> void:
 	_autosave_button.pressed.connect(func() -> void: load_autosave_requested.emit())
 	button_row.add_child(_autosave_button)
 
-	var resume_button := Button.new()
-	resume_button.text = "继续游戏"
-	resume_button.custom_minimum_size = Vector2(150, 42)
-	resume_button.pressed.connect(func() -> void: resume_requested.emit())
-	button_row.add_child(resume_button)
+\tvar resume_button := Button.new()
+\tresume_button.text = "继续游戏"
+\tresume_button.custom_minimum_size = Vector2(120, 42)
+\tresume_button.pressed.connect(func() -> void: resume_requested.emit())
+\tbutton_row.add_child(resume_button)
+
+\tvar settings_button := Button.new()
+\tsettings_button.text = "设置"
+\tsettings_button.custom_minimum_size = Vector2(100, 42)
+\tsettings_button.pressed.connect(func() -> void: show_settings_menu("pause"))
+\tbutton_row.add_child(settings_button)
+
+\tvar title_button := Button.new()
+\ttitle_button.text = "返回标题"
+\ttitle_button.custom_minimum_size = Vector2(120, 42)
+\ttitle_button.pressed.connect(func() -> void: return_to_title_requested.emit())
+\tbutton_row.add_child(title_button)
+
+
+func _create_title_panel() -> void:
+	_title_panel = PanelContainer.new()
+	_title_panel.position = Vector2(410, 112)
+	_title_panel.size = Vector2(460, 496)
+	_title_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.10, 0.10, 0.15, 0.98)))
+	add_child(_title_panel)
+
+	var margin := MarginContainer.new()
+	_set_margins(margin, 36, 28, 36, 28)
+	_title_panel.add_child(margin)
+	var content := VBoxContainer.new()
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
+	content.add_theme_constant_override("separation", 14)
+	margin.add_child(content)
+
+	var title := Label.new()
+	title.text = "奈莉茜的王宫日常"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 30)
+	title.add_theme_color_override("font_color", Color("#f6e4f2"))
+	content.add_child(title)
+
+	var subtitle := Label.new()
+	subtitle.text = "GM  ·  Palace Daily Life"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_font_size_override("font_size", 14)
+	subtitle.add_theme_color_override("font_color", Color("#d0c3d2"))
+	content.add_child(subtitle)
+
+	var new_game := Button.new()
+	new_game.text = "开始新游戏"
+	new_game.custom_minimum_size = Vector2(0, 48)
+	new_game.pressed.connect(func() -> void: new_game_requested.emit())
+	content.add_child(new_game)
+
+	_title_continue_button = Button.new()
+	_title_continue_button.text = "继续游戏"
+	_title_continue_button.custom_minimum_size = Vector2(0, 48)
+	_title_continue_button.pressed.connect(func() -> void: continue_game_requested.emit())
+	content.add_child(_title_continue_button)
+
+	var load_button := Button.new()
+	load_button.text = "读取存档"
+	load_button.custom_minimum_size = Vector2(0, 48)
+	load_button.pressed.connect(func() -> void:
+		_refresh_title_load_slots()
+		_title_panel.visible = false
+		_title_load_panel.visible = true
+	)
+	content.add_child(load_button)
+
+	var settings_button := Button.new()
+	settings_button.text = "设置"
+	settings_button.custom_minimum_size = Vector2(0, 48)
+	settings_button.pressed.connect(func() -> void: show_settings_menu("title"))
+	content.add_child(settings_button)
+
+	var quit_button := Button.new()
+	quit_button.text = "退出游戏"
+	quit_button.custom_minimum_size = Vector2(0, 48)
+	quit_button.pressed.connect(func() -> void: get_tree().quit())
+	content.add_child(quit_button)
+
+
+func _create_title_load_panel() -> void:
+	_title_load_panel = PanelContainer.new()
+	_title_load_panel.position = Vector2(350, 104)
+	_title_load_panel.size = Vector2(580, 512)
+	_title_load_panel.visible = false
+	_title_load_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.10, 0.10, 0.15, 0.98)))
+	add_child(_title_load_panel)
+
+	var margin := MarginContainer.new()
+	_set_margins(margin, 28, 24, 28, 24)
+	_title_load_panel.add_child(margin)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 12)
+	margin.add_child(content)
+
+	var title := Label.new()
+	title.text = "选择存档"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 26)
+	content.add_child(title)
+
+	for slot in range(1, 4):
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		content.add_child(row)
+		var info := Label.new()
+		info.custom_minimum_size = Vector2(360, 52)
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		row.add_child(info)
+		var load_button := Button.new()
+		load_button.text = "读取"
+		load_button.custom_minimum_size = Vector2(88, 42)
+		load_button.pressed.connect(func() -> void: title_load_slot_requested.emit(_title_load_buttons.find(load_button) + 1))
+		row.add_child(load_button)
+		_title_load_buttons.append(load_button)
+		_title_load_buttons[slot - 1].set_meta("info_label", info)
+
+	var autosave_row := HBoxContainer.new()
+	content.add_child(autosave_row)
+	var autosave_info := Label.new()
+	autosave_info.text = "自动存档"
+	autosave_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	autosave_row.add_child(autosave_info)
+	_title_autosave_button = Button.new()
+	_title_autosave_button.text = "读取自动存档"
+	_title_autosave_button.pressed.connect(func() -> void: title_load_slot_requested.emit(0))
+	autosave_row.add_child(_title_autosave_button)
+
+	var back := Button.new()
+	back.text = "返回"
+	back.pressed.connect(func() -> void:
+		_title_load_panel.visible = false
+		_title_panel.visible = true
+	)
+	content.add_child(back)
+
+
+func _refresh_title_load_slots() -> void:
+	for index in range(_title_load_buttons.size()):
+		var summary := SaveManager.get_slot_summary(index + 1)
+		var info: Label = _title_load_buttons[index].get_meta("info_label") as Label
+		if summary.get("has_save", false):
+			info.text = "存档 %d  ·  %s\n%s" % [index + 1, str(summary.get("map_id", "未知地点")), str(summary.get("saved_at", ""))]
+			_title_load_buttons[index].disabled = false
+		else:
+			info.text = "存档 %d  ·  空" % (index + 1)
+			_title_load_buttons[index].disabled = true
+	var autosave := SaveManager.get_autosave_summary()
+	_title_autosave_button.disabled = not autosave.get("has_save", false)
+	if autosave.get("has_save", false):
+		_title_autosave_button.text = "读取自动存档 · " + str(autosave.get("map_id", "未知地点"))
+
+
+func _create_settings_panel() -> void:
+	_settings_panel = PanelContainer.new()
+	_settings_panel.position = Vector2(390, 150)
+	_settings_panel.size = Vector2(500, 420)
+	_settings_panel.visible = false
+	_settings_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.10, 0.10, 0.15, 0.98)))
+	add_child(_settings_panel)
+
+	var margin := MarginContainer.new()
+	_set_margins(margin, 30, 28, 30, 28)
+	_settings_panel.add_child(margin)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 18)
+	margin.add_child(content)
+
+	var title := Label.new()
+	title.text = "游戏设置"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 26)
+	content.add_child(title)
+
+	var volume_row := HBoxContainer.new()
+	content.add_child(volume_row)
+	var volume_label := Label.new()
+	volume_label.text = "主音量"
+	volume_label.custom_minimum_size = Vector2(90, 32)
+	volume_row.add_child(volume_label)
+	_master_volume_slider = HSlider.new()
+	_master_volume_slider.min_value = 0.0
+	_master_volume_slider.max_value = 1.0
+	_master_volume_slider.step = 0.05
+	_master_volume_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_master_volume_slider.value = 0.8
+	_master_volume_slider.value_changed.connect(_on_master_volume_changed)
+	volume_row.add_child(_master_volume_slider)
+	_master_volume_value = Label.new()
+	_master_volume_value.custom_minimum_size = Vector2(48, 32)
+	volume_row.add_child(_master_volume_value)
+
+	_fullscreen_toggle = CheckButton.new()
+	_fullscreen_toggle.text = "全屏显示"
+	_fullscreen_toggle.toggled.connect(_on_fullscreen_toggled)
+	content.add_child(_fullscreen_toggle)
+
+	var note := Label.new()
+	note.text = "设置会自动保存到本机。更多画面与按键选项将在后续版本加入。"
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.add_theme_font_size_override("font_size", 13)
+	content.add_child(note)
+
+	var back := Button.new()
+	back.text = "返回"
+	back.custom_minimum_size = Vector2(0, 44)
+	back.pressed.connect(_return_from_settings)
+	content.add_child(back)
+	_load_settings()
+
+
+func _load_settings() -> void:
+	var config := ConfigFile.new()
+	config.load("user://settings.cfg")
+	var volume := float(config.get_value("audio", "master_volume", 0.8))
+	var fullscreen := bool(config.get_value("display", "fullscreen", false))
+	_master_volume_slider.set_value_no_signal(clampf(volume, 0.0, 1.0))
+	_master_volume_value.text = "%d%%" % roundi(volume * 100.0)
+	_fullscreen_toggle.set_pressed_no_signal(fullscreen)
+	_apply_master_volume(volume)
+	_apply_fullscreen(fullscreen)
+
+
+func _save_settings() -> void:
+	var config := ConfigFile.new()
+	config.load("user://settings.cfg")
+	config.set_value("audio", "master_volume", _master_volume_slider.value)
+	config.set_value("display", "fullscreen", _fullscreen_toggle.button_pressed)
+	var error := config.save("user://settings.cfg")
+	if error != OK:
+		push_warning("Could not save settings: %s" % error)
+
+
+func _on_master_volume_changed(value: float) -> void:
+	_master_volume_value.text = "%d%%" % roundi(value * 100.0)
+	_apply_master_volume(value)
+	_save_settings()
+
+
+func _apply_master_volume(value: float) -> void:
+	var bus_index := AudioServer.get_bus_index("Master")
+	if bus_index >= 0:
+		AudioServer.set_bus_volume_db(bus_index, linear_to_db(maxf(value, 0.0001)))
+
+
+func _on_fullscreen_toggled(enabled: bool) -> void:
+	_apply_fullscreen(enabled)
+	_save_settings()
+
+
+func _apply_fullscreen(enabled: bool) -> void:
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if enabled else DisplayServer.WINDOW_MODE_WINDOWED)
 
 
 func _on_dialogue_line_changed(line: Dictionary) -> void:
