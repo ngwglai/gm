@@ -12,6 +12,15 @@ Do not upgrade the engine version during feature work. Engine upgrades should be
 2. Import the repository root `project.godot` in Godot Project Manager.
 3. Open the project and run the main scene.
 
+## Game flow
+
+- Startup: title menu with New Game, Continue, Load, Settings and Exit.
+- New Game: starts in Nerisya's bedroom and resets story flags for the new run.
+- Continue: prefers autosave, then falls back to the first available manual slot.
+- Load: choose one of three manual slots or the autosave from the title menu.
+- Pause: Esc opens the in-game save/load menu, with Settings and Return to Title.
+- Settings: master volume and fullscreen/windowed mode are persisted in `user://settings.cfg`.
+
 ## Controls
 
 - Move: WASD or arrow keys.
