@@ -1,5 +1,7 @@
 extends Node
 
+const CharacterArt = preload("res://scripts/characters/character_art.gd")
+
 var _failed: bool = false
 var _map_change_requests: Array = []
 
@@ -94,15 +96,17 @@ func _run_tests() -> void:
 	main_game.queue_free()
 	await get_tree().process_frame
 
-	_check(ResourceLoader.exists("res://assets/portraits/noa.jpg"), "Noa reference portrait imported")
-	_check(ResourceLoader.exists("res://assets/portraits/livia.jpg"), "Livia reference portrait imported")
-	_check(ResourceLoader.exists("res://assets/portraits/nerisya.jpg"), "Nerisya reference portrait imported")
-	_check(ResourceLoader.exists("res://assets/characters/noa.webp"), "Noa sprite atlas imported")
-	_check(ResourceLoader.exists("res://assets/characters/livia.webp"), "Livia sprite atlas imported")
-	_check(ResourceLoader.exists("res://assets/characters/nerisya.webp"), "Nerisya ImageGen sprite imported")
-	_check(CharacterArt.texture_for("noa").get_width() == 64, "Noa sprite uses 64px atlas cells")
-	_check(CharacterArt.texture_for("livia").get_height() == 144, "Livia sprite contains front/back poses")
-	_check(CharacterArt.texture_for("nerisya").get_height() == 144, "Nerisya sprite contains front/back poses")
+	_check(ResourceLoader.exists("res://assets/portraits/characters.webp"), "Image2.6 portrait atlas imported")
+	for character_id in ["noa", "livia", "nerisya"]:
+		var sprite: Texture2D = CharacterArt.texture_for(character_id)
+		_check(sprite.get_width() == 64 and sprite.get_height() == 72, "%s Image2.6 sprite atlas imported" % character_id)
+		var portrait: Texture2D = CharacterArt.portrait_texture(character_id)
+		_check(portrait != null and portrait.get_width() == 96 and portrait.get_height() == 96, "%s Image2.6 portrait crop imported" % character_id)
+	_check(CharacterArt.portrait_texture("narrator") == null, "narrator keeps portrait-free dialogue")
+	_check(CharacterArt.frame_region(Vector2.DOWN) == Rect2(0, 0, 32, 36), "front sprite region")
+	_check(CharacterArt.frame_region(Vector2.LEFT) == Rect2(32, 0, 32, 36), "left profile sprite region")
+	_check(CharacterArt.frame_region(Vector2.RIGHT) == Rect2(0, 36, 32, 36), "right profile sprite region")
+	_check(CharacterArt.frame_region(Vector2.UP) == Rect2(32, 36, 32, 36), "back sprite region")
 
 	# Manual and automatic save serialization.
 	var test_payload := {
