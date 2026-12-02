@@ -1,6 +1,7 @@
 extends SceneTree
 
 const Character = preload("res://systems/character.gd")
+const CharacterArt = preload("res://scripts/characters/character_art.gd")
 var failed := 0
 var count := 0
 var profiles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/phase2/characters.json"))
@@ -17,6 +18,7 @@ func _initialize() -> void:
 const Session = preload("res://systems/session.gd")
 
 func run() -> void:
+	test_character_art()
 	test_resources()
 	test_movement()
 	test_events()
@@ -24,6 +26,23 @@ func run() -> void:
 	test_story_and_storage()
 	print("Phase 2 checks: ", count, " failures: ", failed)
 	quit(int(failed > 0))
+
+func test_character_art() -> void:
+	check(ResourceLoader.exists("res://assets/characters/noa.webp"), "Image2.6 Noa sprite imported")
+	check(ResourceLoader.exists("res://assets/characters/livia.webp"), "Image2.6 Livia sprite imported")
+	check(ResourceLoader.exists("res://assets/characters/nerisya.webp"), "Image2.6 Nerisya sprite imported")
+	check(ResourceLoader.exists("res://assets/portraits/characters.webp"), "Image2.6 portrait atlas imported")
+	for id in ["noa", "livia", "nerisya"]:
+		var sprite: Texture2D = CharacterArt.texture_for(id)
+		var portrait: Texture2D = CharacterArt.portrait_texture(id)
+		check(sprite.get_width() == 64 and sprite.get_height() == 72, id + " uses the 2x2 chibi atlas")
+		check(portrait != null and portrait.get_width() == 96 and portrait.get_height() == 96, id + " dialogue portrait crop")
+	check(CharacterArt.portrait_texture("narrator") == null, "narrator has no character portrait")
+	check(CharacterArt.frame_region(Vector2.DOWN) == Rect2(0, 0, 32, 36), "Image2.6 front view mapping")
+	check(CharacterArt.frame_region(Vector2.LEFT) == Rect2(32, 0, 32, 36), "Image2.6 left view mapping")
+	check(CharacterArt.frame_region(Vector2.RIGHT) == Rect2(0, 36, 32, 36), "Image2.6 right view mapping")
+	check(CharacterArt.frame_region(Vector2.UP) == Rect2(32, 36, 32, 36), "Image2.6 back view mapping")
+
 
 func test_resources() -> void:
 	var mage = Character.new("nerisya", profiles.nerisya)
