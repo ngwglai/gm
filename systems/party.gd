@@ -78,6 +78,8 @@ func move(id: String, offset: Vector2, mode: String) -> bool:
 	if not actor.spend("sp", cost):
 		return false
 	if distance > 0.001:
+		if actor.animation == "" or actor.animation == "walk":
+			actor.play("walk",0.12)
 		actor.facing = actor.position.direction_to(target)
 		actor.position = target
 	if id == pusher:

@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - phase2/story-runtime
     paths:
       - "project.godot"
       - "export_presets.cfg"
@@ -58,6 +59,13 @@ jobs:
         shell: pwsh
         run: ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --path . --quit-after 5"
 
+      - name: Run phase two regression
+        timeout-minutes: 3
+        shell: pwsh
+        run: |
+          ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --path . -s tests/phase2.gd"
+          ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --path . res://tests/client_flow.tscn"
+
       - name: Run P0 core tests
         timeout-minutes: 3
         shell: pwsh
@@ -69,6 +77,12 @@ jobs:
           New-Item -ItemType Directory -Force -Path build | Out-Null
           ./scripts/ci/invoke-godot.ps1 -Arguments '--headless --path . --export-release "Windows Desktop" build/GM.exe'
           if (-not (Test-Path "build\GM.exe")) { throw "Godot did not create build/GM.exe" }
+
+      - name: Start exported Windows client
+        shell: pwsh
+        run: |
+          $p = Start-Process .\build\GM.exe -ArgumentList "--headless --quit-after 12" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Exported client failed to start" }
 
       - name: Upload Windows client
         uses: actions/upload-artifact@v4

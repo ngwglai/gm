@@ -21,7 +21,7 @@ func lane(commands: Array) -> Dictionary:
 	return {"commands":commands,"index":0,"state":{}}
 
 func start(id: String) -> bool:
-	if active != "" or not catalog.has(id):
+	if active != "" or not catalog.get(id) is Array:
 		return false
 	checkpoint = host.get_ref().snapshot()
 	active = id
@@ -64,7 +64,11 @@ func step(track: Dictionary, delta: float, depth: int) -> int:
 		return FAILED
 	if track.index >= track.commands.size():
 		return DONE
-	var command: Dictionary = track.commands[track.index]
+	var raw: Variant = track.commands[track.index]
+	if not preload("res://systems/command_schema.gd").valid(raw):
+		error = "%s[%d] invalid command %s" % [active,track.index,str(raw)]
+		return FAILED
+	var command: Dictionary = raw
 	var state: Dictionary = track.state
 	var result := PENDING
 	match command.get("op",""):
@@ -74,7 +78,7 @@ func step(track: Dictionary, delta: float, depth: int) -> int:
 				match command.op:
 					"Parallel": branches = command.branches
 					"Call":
-						if not catalog.has(command.id):
+						if not catalog.get(command.id) is Array:
 							error = "Unknown event " + str(command.id)
 							return FAILED
 						branches = [catalog[command.id]]
@@ -96,7 +100,7 @@ func step(track: Dictionary, delta: float, depth: int) -> int:
 				result = host.get_ref().command(command,state,delta)
 				if result != DONE or not command.has("then"):
 					return result if result != DONE else advance(track)
-				if not catalog.has(command.then):
+				if not catalog.get(command.then) is Array:
 					error = "Unknown battle continuation"
 					return FAILED
 				state.child = lane(catalog[command.then])

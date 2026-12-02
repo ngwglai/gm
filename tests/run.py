@@ -1,0 +1,36 @@
+"""Run the GM regression suites from any directory. Requires Godot 4.7.2."""
+import argparse
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+SUITES = [
+    ("Import", ["--editor", "--import"]),
+    ("Startup", ["--quit-after", "8"]),
+    ("P0", ["res://tests/test_core.tscn"]),
+    ("Phase 2", ["-s", "tests/phase2.gd"]),
+    ("Client input", ["res://tests/client_flow.tscn"]),
+]
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--godot", default="godot")
+    args = parser.parse_args()
+    for name, command in SUITES:
+        print(name, flush=True)
+        result = subprocess.run(
+            [args.godot, "--headless", "--path", str(ROOT), *command],
+            cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            encoding="utf-8", errors="replace", timeout=120,
+        )
+        print(result.stdout)
+        if result.returncode or any(marker in result.stdout for marker in
+                                    ("SCRIPT ERROR:", "ERROR:", "FAIL:")):
+            return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

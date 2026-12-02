@@ -110,6 +110,10 @@
   ],
   "train_nerisya": [
     {
+      "op": "Call",
+      "id": "dismount"
+    },
+    {
       "op": "Unlock",
       "actor": "nerisya",
       "id": "star"
@@ -168,6 +172,10 @@
     }
   ],
   "train_noa": [
+    {
+      "op": "Call",
+      "id": "dismount"
+    },
     {
       "op": "Unlock",
       "actor": "noa",
@@ -286,6 +294,63 @@
     {
       "op": "Camera",
       "actor": "nerisya"
+    }
+  ],
+  "chair_ready": [
+    {
+      "op": "Call",
+      "id": "dismount"
+    },
+    {
+      "op": "Spawn",
+      "actor": "nerisya",
+      "to": [
+        575,
+        380
+      ]
+    },
+    {
+      "op": "Spawn",
+      "actor": "livia",
+      "to": [
+        575,
+        352
+      ]
+    },
+    {
+      "op": "Seat",
+      "actor": "nerisya",
+      "enabled": true
+    },
+    {
+      "op": "CharacterSwitch",
+      "actor": "livia",
+      "channel": "control"
+    },
+    {
+      "op": "Camera",
+      "actor": "nerisya"
+    }
+  ],
+  "corridor_arrival": [
+    {
+      "op": "Call",
+      "id": "rehearsal"
+    },
+    {
+      "op": "SetFlag",
+      "flag": "corridor_seen"
+    }
+  ],
+  "gallery_meeting": [
+    {
+      "op": "Call",
+      "id": "rehearsal"
+    },
+    {
+      "op": "Dialogue",
+      "actor": "noa",
+      "id": "alert"
     }
   ]
 }

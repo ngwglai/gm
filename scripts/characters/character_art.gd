@@ -18,5 +18,6 @@ static func frame_region(direction: Vector2, frame: int) -> Rect2:
 		row = 3
 	return Rect2(clampi(frame, 0, 2) * 96, row * 112, 96, 112)
 
-static func draw_character(canvas: CanvasItem, character_id: String, center: Vector2, direction: Vector2, frame: int = 0) -> void:
-	canvas.draw_texture_rect_region(texture_for(character_id), Rect2(center + Vector2(-31, -48), Vector2(62, 72)), frame_region(direction, frame))
+static func draw_character(canvas: CanvasItem, character_id: String, center: Vector2, direction: Vector2, frame: int = 0, atlas: Texture2D = null) -> void:
+	var texture := atlas if atlas != null else texture_for(character_id)
+	canvas.draw_texture_rect_region(texture, Rect2(center + Vector2(-31, -48), Vector2(62, 72)), frame_region(direction, frame))
