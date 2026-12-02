@@ -1,0 +1,1627 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/components/map.gd" id="map"]
+[ext_resource type="Script" path="res://world/components/fixture.gd" id="fixture"]
+[ext_resource type="Texture2D" path="res://world/art/bath.svg" id="bath"]
+[ext_resource type="Texture2D" path="res://world/art/bed.svg" id="bed"]
+[ext_resource type="Texture2D" path="res://world/art/bench.svg" id="bench"]
+[ext_resource type="Texture2D" path="res://world/art/bookcase.svg" id="bookcase"]
+[ext_resource type="Texture2D" path="res://world/art/clothes.svg" id="clothes"]
+[ext_resource type="Texture2D" path="res://world/art/crate.svg" id="crate"]
+[ext_resource type="Texture2D" path="res://world/art/desk.svg" id="desk"]
+[ext_resource type="Texture2D" path="res://world/art/fountain.svg" id="fountain"]
+[ext_resource type="Texture2D" path="res://world/art/meadow.svg" id="meadow"]
+[ext_resource type="Texture2D" path="res://world/art/paving.svg" id="paving"]
+[ext_resource type="Texture2D" path="res://world/art/planter.svg" id="planter"]
+[ext_resource type="Texture2D" path="res://world/art/privy.svg" id="privy"]
+[ext_resource type="Texture2D" path="res://world/art/rug.svg" id="rug"]
+[ext_resource type="Texture2D" path="res://world/art/screen.svg" id="screen"]
+[ext_resource type="Texture2D" path="res://world/art/slate.svg" id="slate"]
+[ext_resource type="Texture2D" path="res://world/art/stove.svg" id="stove"]
+[ext_resource type="Texture2D" path="res://world/art/table.svg" id="table"]
+[ext_resource type="Texture2D" path="res://world/art/wall.svg" id="wall"]
+[ext_resource type="Texture2D" path="res://world/art/wash.svg" id="wash"]
+[ext_resource type="Texture2D" path="res://world/art/wood.svg" id="wood"]
+
+[node name="Courtyard" type="Node2D"]
+script = ExtResource("map")
+extent = Vector2(1728,1344)
+
+[node name="Item1" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("paving")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,1728,1344)
+position = Vector2(0,0)
+z_index = -5
+
+[node name="Item2" type="Node2D" parent="."]
+position = Vector2(0.0,0)
+z_index = 0
+metadata/room = "花园与后院"
+metadata/area = Rect2(0.0,0,432.0,288)
+
+[node name="Item3" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("meadow")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,432.0,288)
+position = Vector2(0.0,0)
+z_index = -3
+
+[node name="Item4" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,432.0,8.96)
+position = Vector2(0.0,0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(0.0,0,432.0,8.96)
+
+[node name="Item5" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,168.0,8.96)
+position = Vector2(0.0,279.04)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(0.0,279.04,168.0,8.96)
+
+[node name="Item6" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,168.0,8.96)
+position = Vector2(264.0,279.04)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(264.0,279.04,168.0,8.96)
+
+[node name="Item7" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,288)
+position = Vector2(0.0,0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(0.0,0,8.96,288)
+
+[node name="Item8" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,288)
+position = Vector2(423.04,0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(423.04,0,8.96,288)
+
+[node name="Item9" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("planter")
+scale = Vector2(1.0,1.0)
+position = Vector2(32.0,32)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(37.12,49.92,53.76,37.12)
+caption = "花木"
+action = "inspect"
+detail = "陶盆里抽出了新叶。"
+interaction_point = Vector2(64.0,100.03999999999999)
+
+[node name="Item10" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("bench")
+scale = Vector2(1.0,1.0)
+position = Vector2(313.6,32)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(318.72,49.92,53.76,37.12)
+caption = "坐凳"
+action = "inspect"
+detail = "木面被常年使用磨出了光泽。"
+interaction_point = Vector2(345.6,100.03999999999999)
+
+[node name="Item11" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("planter")
+scale = Vector2(1.0,1.0)
+position = Vector2(32.0,182.4)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(37.12,200.32,53.76,37.12)
+caption = "花木"
+action = "inspect"
+detail = "陶盆里抽出了新叶。"
+interaction_point = Vector2(64.0,250.44)
+
+[node name="Item12" type="Node2D" parent="."]
+position = Vector2(432.0,0)
+z_index = 0
+metadata/room = "奈莉茜卧室"
+metadata/area = Rect2(432.0,0,432.0,288)
+
+[node name="Item13" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wood")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,432.0,288)
+position = Vector2(432.0,0)
+z_index = -3
+
+[node name="Item14" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,432.0,8.96)
+position = Vector2(432.0,0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(432.0,0,432.0,8.96)
+
+[node name="Item15" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,168.0,8.96)
+position = Vector2(432.0,279.04)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(432.0,279.04,168.0,8.96)
+
+[node name="Item16" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,168.0,8.96)
+position = Vector2(696.0,279.04)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(696.0,279.04,168.0,8.96)
+
+[node name="Item17" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,288)
+position = Vector2(432.0,0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(432.0,0,8.96,288)
+
+[node name="Item18" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,288)
+position = Vector2(855.04,0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(855.04,0,8.96,288)
+
+[node name="Item19" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("bed")
+scale = Vector2(1.0,1.0)
+position = Vector2(464.0,32)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(469.12,58.88,53.76,55.67999999999999)
+caption = "床铺"
+action = "inspect"
+detail = "被褥整齐，床脚留下了换衣和通行的空间。"
+interaction_point = Vector2(496.0,127.56)
+
+[node name="Item20" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("planter")
+scale = Vector2(1.0,1.0)
+position = Vector2(745.6,32)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(750.72,49.92,53.76,37.12)
+caption = "花木"
+action = "inspect"
+detail = "陶盆里抽出了新叶。"
+interaction_point = Vector2(777.6,100.03999999999999)
+
+[node name="Item21" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("desk")
+scale = Vector2(1.0,1.0)
+position = Vector2(464.0,182.4)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(471.68,200.32,80.64,37.12)
+caption = "写字桌"
+action = "inspect"
+detail = "桌上压着墨水、便笺和摊开的纸页。"
+interaction_point = Vector2(512.0,250.44)
+
+[node name="Item22" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("rug")
+scale = Vector2(1.6199999999999999,1.6199999999999999)
+position = Vector2(570.24,115.2)
+z_index = -2
+
+[node name="Item23" type="Node2D" parent="."]
+position = Vector2(864.0,0)
+z_index = 0
+metadata/room = "书房"
+metadata/area = Rect2(864.0,0,432.0,288)
+
+[node name="Item24" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wood")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,432.0,288)
+position = Vector2(864.0,0)
+z_index = -3
+
+[node name="Item25" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,432.0,8.96)
+position = Vector2(864.0,0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(864.0,0,432.0,8.96)
+
+[node name="Item26" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,168.0,8.96)
+position = Vector2(864.0,279.04)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(864.0,279.04,168.0,8.96)
+
+[node name="Item27" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,168.0,8.96)
+position = Vector2(1128.0,279.04)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1128.0,279.04,168.0,8.96)
+
+[node name="Item28" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,288)
+position = Vector2(864.0,0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(864.0,0,8.96,288)
+
+[node name="Item29" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,288)
+position = Vector2(1287.04,0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1287.04,0,8.96,288)
+
+[node name="Item30" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("desk")
+scale = Vector2(1.0,1.0)
+position = Vector2(896.0,32)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(903.68,49.92,80.64,37.12)
+caption = "写字桌"
+action = "inspect"
+detail = "桌上压着墨水、便笺和摊开的纸页。"
+interaction_point = Vector2(944.0,100.03999999999999)
+
+[node name="Item31" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("bookcase")
+scale = Vector2(1.0,1.0)
+position = Vector2(1177.6,32)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1184.9599999999998,49.92,77.28,37.12)
+caption = "书架"
+action = "inspect"
+detail = "书册依次排好，常用的一层伸手就能取到。"
+interaction_point = Vector2(1223.6,100.03999999999999)
+
+[node name="Item32" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("bookcase")
+scale = Vector2(1.0,1.0)
+position = Vector2(896.0,182.4)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(903.36,200.32,77.28,37.12)
+caption = "书架"
+action = "inspect"
+detail = "书册依次排好，常用的一层伸手就能取到。"
+interaction_point = Vector2(942.0,250.44)
+
+[node name="Item33" type="Node2D" parent="."]
+position = Vector2(1296.0,0)
+z_index = 0
+metadata/room = "客房"
+metadata/area = Rect2(1296.0,0,432.0,288)
+
+[node name="Item34" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wood")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,432.0,288)
+position = Vector2(1296.0,0)
+z_index = -3
+
+[node name="Item35" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,432.0,8.96)
+position = Vector2(1296.0,0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1296.0,0,432.0,8.96)
+
+[node name="Item36" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,168.0,8.96)
+position = Vector2(1296.0,279.04)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1296.0,279.04,168.0,8.96)
+
+[node name="Item37" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,168.0,8.96)
+position = Vector2(1560.0,279.04)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1560.0,279.04,168.0,8.96)
+
+[node name="Item38" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,288)
+position = Vector2(1296.0,0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1296.0,0,8.96,288)
+
+[node name="Item39" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,288)
+position = Vector2(1719.04,0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1719.04,0,8.96,288)
+
+[node name="Item40" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("bed")
+scale = Vector2(1.0,1.0)
+position = Vector2(1328.0,32)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1333.12,58.88,53.76,55.67999999999999)
+caption = "床铺"
+action = "inspect"
+detail = "被褥整齐，床脚留下了换衣和通行的空间。"
+interaction_point = Vector2(1360.0,127.56)
+
+[node name="Item41" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("table")
+scale = Vector2(1.0,1.0)
+position = Vector2(1609.6,32)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1617.28,49.92,80.64,37.12)
+caption = "圆桌"
+action = "inspect"
+detail = "桌面上摆着茶具和洗净的瓷盘。"
+interaction_point = Vector2(1657.6,100.03999999999999)
+
+[node name="Item42" type="Node2D" parent="."]
+position = Vector2(0,384.0)
+z_index = 0
+metadata/room = "厨房"
+metadata/area = Rect2(0,384.0,320,192.0)
+
+[node name="Item43" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wood")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,320,192.0)
+position = Vector2(0,384.0)
+z_index = -3
+
+[node name="Item44" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,320,8.96)
+position = Vector2(0,384.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(0,384.0,320,8.96)
+
+[node name="Item45" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,320,8.96)
+position = Vector2(0,567.04)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(0,567.04,320,8.96)
+
+[node name="Item46" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,192.0)
+position = Vector2(0,384.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(0,384.0,8.96,192.0)
+
+[node name="Item47" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,48.0)
+position = Vector2(311.04,384.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(311.04,384.0,8.96,48.0)
+
+[node name="Item48" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,48.0)
+position = Vector2(311.04,528.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(311.04,528.0,8.96,48.0)
+
+[node name="Item49" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("stove")
+scale = Vector2(1.0,1.0)
+position = Vector2(32,416.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(37.12,433.92,53.76,37.12)
+caption = "炉灶"
+action = "inspect"
+detail = "炉膛旁留有备菜台，锅具挂在手边。"
+interaction_point = Vector2(64.0,484.04)
+
+[node name="Item50" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wash")
+scale = Vector2(1.0,1.0)
+position = Vector2(201.6,416.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(206.72,433.92,53.76,37.12)
+caption = "洗手台"
+action = "inspect"
+detail = "瓷盆嵌在木台中，旁边放着皂角。"
+interaction_point = Vector2(233.6,484.04)
+
+[node name="Item51" type="Node2D" parent="."]
+position = Vector2(0,576.0)
+z_index = 0
+metadata/room = "餐厅"
+metadata/area = Rect2(0,576.0,320,192.0)
+
+[node name="Item52" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wood")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,320,192.0)
+position = Vector2(0,576.0)
+z_index = -3
+
+[node name="Item53" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,320,8.96)
+position = Vector2(0,576.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(0,576.0,320,8.96)
+
+[node name="Item54" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,320,8.96)
+position = Vector2(0,759.04)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(0,759.04,320,8.96)
+
+[node name="Item55" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,192.0)
+position = Vector2(0,576.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(0,576.0,8.96,192.0)
+
+[node name="Item56" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,48.0)
+position = Vector2(311.04,576.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(311.04,576.0,8.96,48.0)
+
+[node name="Item57" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,48.0)
+position = Vector2(311.04,720.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(311.04,720.0,8.96,48.0)
+
+[node name="Item58" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("table")
+scale = Vector2(1.0,1.0)
+position = Vector2(32,608.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(39.68,625.92,80.64,37.12)
+caption = "圆桌"
+action = "inspect"
+detail = "桌面上摆着茶具和洗净的瓷盘。"
+interaction_point = Vector2(80.0,676.04)
+
+[node name="Item59" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("bench")
+scale = Vector2(1.0,1.0)
+position = Vector2(201.6,608.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(206.72,625.92,53.76,37.12)
+caption = "坐凳"
+action = "inspect"
+detail = "木面被常年使用磨出了光泽。"
+interaction_point = Vector2(233.6,676.04)
+
+[node name="Item60" type="Node2D" parent="."]
+position = Vector2(0,768.0)
+z_index = 0
+metadata/room = "洗衣房"
+metadata/area = Rect2(0,768.0,320,192.0)
+
+[node name="Item61" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wood")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,320,192.0)
+position = Vector2(0,768.0)
+z_index = -3
+
+[node name="Item62" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,320,8.96)
+position = Vector2(0,768.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(0,768.0,320,8.96)
+
+[node name="Item63" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,320,8.96)
+position = Vector2(0,951.04)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(0,951.04,320,8.96)
+
+[node name="Item64" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,192.0)
+position = Vector2(0,768.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(0,768.0,8.96,192.0)
+
+[node name="Item65" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,48.0)
+position = Vector2(311.04,768.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(311.04,768.0,8.96,48.0)
+
+[node name="Item66" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,48.0)
+position = Vector2(311.04,912.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(311.04,912.0,8.96,48.0)
+
+[node name="Item67" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wash")
+scale = Vector2(1.0,1.0)
+position = Vector2(32,800.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(37.12,817.92,53.76,37.12)
+caption = "洗手台"
+action = "inspect"
+detail = "瓷盆嵌在木台中，旁边放着皂角。"
+interaction_point = Vector2(64.0,868.04)
+
+[node name="Item68" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("bath")
+scale = Vector2(1.0,1.0)
+position = Vector2(201.6,800.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(206.72,817.92,53.76,37.12)
+caption = "浴桶"
+action = "inspect"
+detail = "桶边备好了毛巾和一瓢清水。"
+interaction_point = Vector2(233.6,868.04)
+
+[node name="Item69" type="Node2D" parent="."]
+position = Vector2(1408,384.0)
+z_index = 0
+metadata/room = "丽薇雅的房间"
+metadata/area = Rect2(1408,384.0,320,192.0)
+
+[node name="Item70" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wood")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,320,192.0)
+position = Vector2(1408,384.0)
+z_index = -3
+
+[node name="Item71" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,320,8.96)
+position = Vector2(1408,384.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1408,384.0,320,8.96)
+
+[node name="Item72" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,320,8.96)
+position = Vector2(1408,567.04)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1408,567.04,320,8.96)
+
+[node name="Item73" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,48.0)
+position = Vector2(1408,384.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1408,384.0,8.96,48.0)
+
+[node name="Item74" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,48.0)
+position = Vector2(1408,528.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1408,528.0,8.96,48.0)
+
+[node name="Item75" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,192.0)
+position = Vector2(1719.04,384.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1719.04,384.0,8.96,192.0)
+
+[node name="Item76" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("bed")
+scale = Vector2(1.0,1.0)
+position = Vector2(1440,416.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1445.12,442.88,53.76,55.67999999999999)
+caption = "床铺"
+action = "inspect"
+detail = "被褥整齐，床脚留下了换衣和通行的空间。"
+interaction_point = Vector2(1472.0,511.56)
+
+[node name="Item77" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("desk")
+scale = Vector2(1.0,1.0)
+position = Vector2(1609.6,416.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1617.28,433.92,80.64,37.12)
+caption = "写字桌"
+action = "inspect"
+detail = "桌上压着墨水、便笺和摊开的纸页。"
+interaction_point = Vector2(1657.6,484.04)
+
+[node name="Item78" type="Node2D" parent="."]
+position = Vector2(1408,576.0)
+z_index = 0
+metadata/room = "卫生间"
+metadata/area = Rect2(1408,576.0,320,192.0)
+
+[node name="Item79" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wood")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,320,192.0)
+position = Vector2(1408,576.0)
+z_index = -3
+
+[node name="Item80" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,320,8.96)
+position = Vector2(1408,576.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1408,576.0,320,8.96)
+
+[node name="Item81" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,320,8.96)
+position = Vector2(1408,759.04)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1408,759.04,320,8.96)
+
+[node name="Item82" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,48.0)
+position = Vector2(1408,576.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1408,576.0,8.96,48.0)
+
+[node name="Item83" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,48.0)
+position = Vector2(1408,720.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1408,720.0,8.96,48.0)
+
+[node name="Item84" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,192.0)
+position = Vector2(1719.04,576.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1719.04,576.0,8.96,192.0)
+
+[node name="Item85" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("privy")
+scale = Vector2(1.0,1.0)
+position = Vector2(1440,608.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1445.12,625.92,53.76,37.12)
+caption = "便器"
+action = "inspect"
+detail = "隔间内收拾得干净。"
+interaction_point = Vector2(1472.0,676.04)
+
+[node name="Item86" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wash")
+scale = Vector2(1.0,1.0)
+position = Vector2(1609.6,608.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1614.7199999999998,625.92,53.76,37.12)
+caption = "洗手台"
+action = "inspect"
+detail = "瓷盆嵌在木台中，旁边放着皂角。"
+interaction_point = Vector2(1641.6,676.04)
+
+[node name="Item87" type="Node2D" parent="."]
+position = Vector2(1408,768.0)
+z_index = 0
+metadata/room = "洗浴间"
+metadata/area = Rect2(1408,768.0,320,192.0)
+
+[node name="Item88" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wood")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,320,192.0)
+position = Vector2(1408,768.0)
+z_index = -3
+
+[node name="Item89" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,320,8.96)
+position = Vector2(1408,768.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1408,768.0,320,8.96)
+
+[node name="Item90" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,320,8.96)
+position = Vector2(1408,951.04)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1408,951.04,320,8.96)
+
+[node name="Item91" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,48.0)
+position = Vector2(1408,768.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1408,768.0,8.96,48.0)
+
+[node name="Item92" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,48.0)
+position = Vector2(1408,912.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1408,912.0,8.96,48.0)
+
+[node name="Item93" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,192.0)
+position = Vector2(1719.04,768.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1719.04,768.0,8.96,192.0)
+
+[node name="Item94" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("bath")
+scale = Vector2(1.0,1.0)
+position = Vector2(1440,800.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1445.12,817.92,53.76,37.12)
+caption = "浴桶"
+action = "inspect"
+detail = "桶边备好了毛巾和一瓢清水。"
+interaction_point = Vector2(1472.0,868.04)
+
+[node name="Item95" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("screen")
+scale = Vector2(1.0,1.0)
+position = Vector2(1609.6,800.0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1614.7199999999998,817.92,53.76,37.12)
+caption = "屏风"
+action = "inspect"
+detail = "折扇式木框上画着远山。"
+interaction_point = Vector2(1641.6,868.04)
+
+[node name="Item96" type="Node2D" parent="."]
+position = Vector2(0.0,1056)
+z_index = 0
+metadata/room = "储藏室"
+metadata/area = Rect2(0.0,1056,400.0,288)
+
+[node name="Item97" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wood")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,400.0,288)
+position = Vector2(0.0,1056)
+z_index = -3
+
+[node name="Item98" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,152.0,8.96)
+position = Vector2(0.0,1056)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(0.0,1056,152.0,8.96)
+
+[node name="Item99" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,152.0,8.96)
+position = Vector2(248.0,1056)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(248.0,1056,152.0,8.96)
+
+[node name="Item100" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,400.0,8.96)
+position = Vector2(0.0,1335.04)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(0.0,1335.04,400.0,8.96)
+
+[node name="Item101" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,288)
+position = Vector2(0.0,1056)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(0.0,1056,8.96,288)
+
+[node name="Item102" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,288)
+position = Vector2(391.04,1056)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(391.04,1056,8.96,288)
+
+[node name="Item103" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("crate")
+scale = Vector2(1.0,1.0)
+position = Vector2(32.0,1088)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(37.12,1105.92,53.76,37.12)
+caption = "物资箱"
+action = "inspect"
+detail = "箱盖上的签条记录着里面的存货。"
+interaction_point = Vector2(64.0,1156.04)
+
+[node name="Item104" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("bookcase")
+scale = Vector2(1.0,1.0)
+position = Vector2(281.6,1088)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(288.96000000000004,1105.92,77.28,37.12)
+caption = "书架"
+action = "inspect"
+detail = "书册依次排好，常用的一层伸手就能取到。"
+interaction_point = Vector2(327.6,1156.04)
+
+[node name="Item105" type="Node2D" parent="."]
+position = Vector2(400.0,1056)
+z_index = 0
+metadata/room = "杂物间"
+metadata/area = Rect2(400.0,1056,400.0,288)
+
+[node name="Item106" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wood")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,400.0,288)
+position = Vector2(400.0,1056)
+z_index = -3
+
+[node name="Item107" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,152.0,8.96)
+position = Vector2(400.0,1056)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(400.0,1056,152.0,8.96)
+
+[node name="Item108" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,152.0,8.96)
+position = Vector2(648.0,1056)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(648.0,1056,152.0,8.96)
+
+[node name="Item109" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,400.0,8.96)
+position = Vector2(400.0,1335.04)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(400.0,1335.04,400.0,8.96)
+
+[node name="Item110" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,288)
+position = Vector2(400.0,1056)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(400.0,1056,8.96,288)
+
+[node name="Item111" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,288)
+position = Vector2(791.04,1056)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(791.04,1056,8.96,288)
+
+[node name="Item112" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("crate")
+scale = Vector2(1.0,1.0)
+position = Vector2(432.0,1088)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(437.12,1105.92,53.76,37.12)
+caption = "物资箱"
+action = "inspect"
+detail = "箱盖上的签条记录着里面的存货。"
+interaction_point = Vector2(464.0,1156.04)
+
+[node name="Item113" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("screen")
+scale = Vector2(1.0,1.0)
+position = Vector2(681.6,1088)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(686.72,1105.92,53.76,37.12)
+caption = "屏风"
+action = "inspect"
+detail = "折扇式木框上画着远山。"
+interaction_point = Vector2(713.6,1156.04)
+
+[node name="Item114" type="Node2D" parent="."]
+position = Vector2(928.0,1056)
+z_index = 0
+metadata/room = "会客厅"
+metadata/area = Rect2(928.0,1056,400.0,288)
+
+[node name="Item115" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wood")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,400.0,288)
+position = Vector2(928.0,1056)
+z_index = -3
+
+[node name="Item116" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,152.0,8.96)
+position = Vector2(928.0,1056)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(928.0,1056,152.0,8.96)
+
+[node name="Item117" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,152.0,8.96)
+position = Vector2(1176.0,1056)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1176.0,1056,152.0,8.96)
+
+[node name="Item118" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,400.0,8.96)
+position = Vector2(928.0,1335.04)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(928.0,1335.04,400.0,8.96)
+
+[node name="Item119" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,288)
+position = Vector2(928.0,1056)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(928.0,1056,8.96,288)
+
+[node name="Item120" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,288)
+position = Vector2(1319.04,1056)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1319.04,1056,8.96,288)
+
+[node name="Item121" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("table")
+scale = Vector2(1.0,1.0)
+position = Vector2(960.0,1088)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(967.68,1105.92,80.64,37.12)
+caption = "圆桌"
+action = "inspect"
+detail = "桌面上摆着茶具和洗净的瓷盘。"
+interaction_point = Vector2(1008.0,1156.04)
+
+[node name="Item122" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("bench")
+scale = Vector2(1.0,1.0)
+position = Vector2(1209.6,1088)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1214.7199999999998,1105.92,53.76,37.12)
+caption = "坐凳"
+action = "inspect"
+detail = "木面被常年使用磨出了光泽。"
+interaction_point = Vector2(1241.6,1156.04)
+
+[node name="Item123" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("planter")
+scale = Vector2(1.0,1.0)
+position = Vector2(960.0,1238.4)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(965.12,1256.3200000000002,53.76,37.12)
+caption = "花木"
+action = "inspect"
+detail = "陶盆里抽出了新叶。"
+interaction_point = Vector2(992.0,1306.44)
+
+[node name="Item124" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("rug")
+scale = Vector2(1.5,1.6199999999999999)
+position = Vector2(1056.0,1171.2)
+z_index = -2
+
+[node name="Item125" type="Node2D" parent="."]
+position = Vector2(1328.0,1056)
+z_index = 0
+metadata/room = "晾晒区"
+metadata/area = Rect2(1328.0,1056,400.0,288)
+
+[node name="Item126" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("meadow")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,400.0,288)
+position = Vector2(1328.0,1056)
+z_index = -3
+
+[node name="Item127" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,152.0,8.96)
+position = Vector2(1328.0,1056)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1328.0,1056,152.0,8.96)
+
+[node name="Item128" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,152.0,8.96)
+position = Vector2(1576.0,1056)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1576.0,1056,152.0,8.96)
+
+[node name="Item129" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,400.0,8.96)
+position = Vector2(1328.0,1335.04)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1328.0,1335.04,400.0,8.96)
+
+[node name="Item130" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,288)
+position = Vector2(1328.0,1056)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1328.0,1056,8.96,288)
+
+[node name="Item131" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,288)
+position = Vector2(1719.04,1056)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1719.04,1056,8.96,288)
+
+[node name="Item132" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("clothes")
+scale = Vector2(1.0,1.0)
+position = Vector2(1360.0,1088)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1365.12,1105.92,53.76,37.12)
+caption = "晾衣架"
+action = "inspect"
+detail = "刚洗好的布巾正在通风。"
+interaction_point = Vector2(1392.0,1156.04)
+
+[node name="Item133" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("clothes")
+scale = Vector2(1.0,1.0)
+position = Vector2(1609.6,1088)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1614.7199999999998,1105.92,53.76,37.12)
+caption = "晾衣架"
+action = "inspect"
+detail = "刚洗好的布巾正在通风。"
+interaction_point = Vector2(1641.6,1156.04)
+
+[node name="Item134" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("meadow")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,896,512)
+position = Vector2(416,416)
+z_index = -3
+metadata/room = "中央庭院"
+metadata/area = Rect2(416,416,896,512)
+
+[node name="Item135" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("paving")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,96,512)
+position = Vector2(816.0,416)
+z_index = -2
+
+[node name="Item136" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("fountain")
+scale = Vector2(1.0,1.0)
+position = Vector2(544,544)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(549,587,118,33)
+
+[node name="Item137" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("planter")
+scale = Vector2(1.0,1.0)
+position = Vector2(512,448)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(517.12,465.92,53.76,37.12)
+caption = "花木"
+action = "inspect"
+detail = "陶盆里抽出了新叶。"
+interaction_point = Vector2(544.0,516.04)
+
+[node name="Item138" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("planter")
+scale = Vector2(1.0,1.0)
+position = Vector2(640,448)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(645.12,465.92,53.76,37.12)
+caption = "花木"
+action = "inspect"
+detail = "陶盆里抽出了新叶。"
+interaction_point = Vector2(672.0,516.04)
+
+[node name="Item139" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("planter")
+scale = Vector2(1.0,1.0)
+position = Vector2(1152,448)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1157.12,465.92,53.76,37.12)
+caption = "花木"
+action = "inspect"
+detail = "陶盆里抽出了新叶。"
+interaction_point = Vector2(1184.0,516.04)
+
+[node name="Item140" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("planter")
+scale = Vector2(1.0,1.0)
+position = Vector2(1120,768)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1125.12,785.92,53.76,37.12)
+caption = "花木"
+action = "inspect"
+detail = "陶盆里抽出了新叶。"
+interaction_point = Vector2(1152.0,836.04)
+
+[node name="Item141" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("bench")
+scale = Vector2(1.0,1.0)
+position = Vector2(1088,640)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1093.12,657.92,53.76,37.12)
+caption = "坐凳"
+action = "inspect"
+detail = "木面被常年使用磨出了光泽。"
+interaction_point = Vector2(1120.0,708.04)
+
+[node name="Item142" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("bench")
+scale = Vector2(1.0,1.0)
+position = Vector2(1216,640)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1221.12,657.92,53.76,37.12)
+caption = "坐凳"
+action = "inspect"
+detail = "木面被常年使用磨出了光泽。"
+interaction_point = Vector2(1248.0,708.04)
+
+[node name="Item143" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,1728,8.96)
+position = Vector2(0,0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(0,0,1728,8.96)
+
+[node name="Item144" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,816.0,8.96)
+position = Vector2(0,1335.04)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(0,1335.04,816.0,8.96)
+
+[node name="Item145" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,816.0,8.96)
+position = Vector2(912.0,1335.04)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(912.0,1335.04,816.0,8.96)
+
+[node name="Item146" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,1344)
+position = Vector2(0,0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(0,0,8.96,1344)
+
+[node name="Item147" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("wall")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,8.96,1344)
+position = Vector2(1719.04,0)
+z_index = 1
+script = ExtResource("fixture")
+footprint = Rect2(1719.04,0,8.96,1344)
+
+[node name="Item148" type="Sprite2D" parent="."]
+centered = false
+texture = ExtResource("slate")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0,0,89.6,38.4)
+position = Vector2(819.2,1305.6)
+z_index = -1
+
+[node name="Item149" type="Sprite2D" parent="."]
+position = Vector2(864,1311)
+z_index = 0
+script = ExtResource("fixture")
+caption = "返回王都"
+action = "door"
+detail = "courtyard.south"
+interaction_point = Vector2(864,1311)
