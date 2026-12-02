@@ -6,7 +6,7 @@
 
 新游戏从四合院卧室开始。靠近丽薇雅按 E，沿左上角目标完成早餐、接单、骑士团换人训练、孤儿院交付和次日休息。J 打开任务手帐，F1 进入原测试环境。
 
-[玩法与架构](docs/world-daily-v3/README.md) · [数据接口](docs/world-daily-v3/API.md) · [验收报告与运行截图](docs/world-daily-v3/ACCEPTANCE.md)
+[下载 Windows x64 客户端](https://raw.githubusercontent.com/ngwglai/gm/e78c34508e03762f93d77366f26dde33f472ca2c/GM-Windows-x64.zip) · [玩法与架构](docs/world-daily-v3/README.md) · [数据接口](docs/world-daily-v3/API.md) · [验收报告与运行截图](docs/world-daily-v3/ACCEPTANCE.md)
 
 ## 正式世界地图 V1
 

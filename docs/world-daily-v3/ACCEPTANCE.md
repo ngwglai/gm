@@ -15,6 +15,8 @@
 
 专项测试实际执行了时间跳转、暂停、倍率与回滚，带时间/区域/角色/任务/标记的复合触发，旧档迁移和损坏阶段拒绝，信使跨地图迁移及日程覆盖的读写，以及委托前置检查、取消、重新接受、阶段推进和完成。
 
+Windows 托管运行器也独立检出游戏提交 b964f28，执行全部工作流步骤，包括原生 Windows 客户端启动与构建产物上传，结果为 success。[查看 Windows 运行记录及产物](https://github.com/ngwglai/gm/actions/runs/46889005698)
+
 ## 客户端剧情实跑
 
 图形运行加载正式世界场景，从配置的四合院卧室出生。测试通过地图寻路和 Party.move 步行到目标，向视口发送 E、J、C、Tab、1 等按键，使用真实的门过渡、交互、对话和技能命中。自动化加速了步行及等待；截图来自 Godot 渲染视口。行程结束时同时检查委托已完成、完成标记和第 2 天 07:00。
@@ -37,4 +39,4 @@ godot res://tests/daily.tscn -- --captures=/absolute/path/to/existing/directory
 godot --headless --export-release "Windows Desktop" build/GM.exe
 ```
 
-[下载本次 Windows x64 预发布客户端](https://github.com/ngwglai/gm/releases/download/world-daily-v3-test/GM-Windows-x64.zip)。解压运行 GM.exe。此文件 SHA-256 为 `dd16a40d3a7190616a2f865c25ad8028aaf177b54c673d9f40eaff9cc713f08b`。
+[下载本次 Windows x64 预发布客户端](https://raw.githubusercontent.com/ngwglai/gm/e78c34508e03762f93d77366f26dde33f472ca2c/GM-Windows-x64.zip)。下载分支 dist/world-daily-v3 存放独立 ZIP。已从该链接重新下载并逐字节核对，ZIP 的 SHA-256 为 `b20891d24aa4ce74aafa3be9ab8156b60eb66f7c0a8aecf2ed3b9854453abb4d`。解压运行 GM.exe。此文件 SHA-256 为 `dd16a40d3a7190616a2f865c25ad8028aaf177b54c673d9f40eaff9cc713f08b`。
