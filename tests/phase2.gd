@@ -39,5 +39,28 @@ func run() -> void:
 	party.select("control","noa")
 	party.select("camera","livia")
 	check(party.viewpoint == "nerisya" and party.controlled == "noa" and party.camera_target == "livia", "independent perspective")
+	var session = preload("res://systems/session.gd").new(root.get_node("DialogueManager"))
+	var stage = session.party
+	session.runner.start("rehearsal")
+	var start: Vector2 = stage.actors.livia.position
+	session.tick(0.05)
+	check(session.dialogue.is_active() and stage.actors.livia.position != start and stage.camera_target == "", "dialogue, move and camera overlap")
+	session.runner.interrupt(true)
+	var held: Vector2 = stage.actors.livia.position
+	session.tick(1)
+	check(held == stage.actors.livia.position, "interruption freezes progress")
+	session.runner.interrupt(false)
+	var speakers := []
+	for i in 200:
+		session.tick(0.05)
+		if session.dialogue.is_active():
+			speakers.append(session.dialogue.get_current_line().portrait)
+			session.dialogue.advance()
+	check(speakers == ["nerisya","livia"] and session.flag("assembled") and stage.input_enabled, "sequential speakers and control restoration")
+	session.runner.catalog.bad = [{"op":"SetFlag","flag":"temporary"},{"op":"Call","id":"missing"}]
+	session.runner.start("bad")
+	session.tick(0.1)
+	session.tick(0.1)
+	check(not session.flag("temporary") and stage.input_enabled and session.runner.error != "", "failed call rolls back")
 	print("Phase 2 checks: ", count, " failures: ", failed)
 	quit(int(failed > 0))
