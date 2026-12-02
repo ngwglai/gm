@@ -1,14 +1,291 @@
 {
-  "rehearsal":[
-    {"op":"Parallel","branches":[
-      [{"op":"Move","actor":"livia","to":[590,365],"speed":105},{"op":"Face","actor":"livia","direction":[-1,0]}],
-      [{"op":"Dialogue","actor":"nerisya","id":"rehearsal_1","focus":false}],
-      [{"op":"Camera","to":[610,370],"seconds":0.8}]
-    ]},
-    {"op":"Dialogue","actor":"livia","id":"rehearsal_2"},
-    {"op":"PlayAnimation","actor":"noa","name":"salute","seconds":0.45},
-    {"op":"SetFlag","flag":"assembled"}
+  "rehearsal": [
+    {
+      "op": "Parallel",
+      "branches": [
+        [
+          {
+            "op": "Move",
+            "actor": "livia",
+            "to": [
+              590,
+              365
+            ],
+            "speed": 105
+          },
+          {
+            "op": "Face",
+            "actor": "livia",
+            "direction": [
+              -1,
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "op": "Dialogue",
+            "actor": "nerisya",
+            "id": "rehearsal_1",
+            "focus": false
+          }
+        ],
+        [
+          {
+            "op": "Camera",
+            "to": [
+              610,
+              370
+            ],
+            "seconds": 0.8
+          }
+        ]
+      ]
+    },
+    {
+      "op": "Dialogue",
+      "actor": "livia",
+      "id": "rehearsal_2"
+    },
+    {
+      "op": "PlayAnimation",
+      "actor": "noa",
+      "name": "salute",
+      "seconds": 0.45
+    },
+    {
+      "op": "SetFlag",
+      "flag": "assembled"
+    }
   ],
-  "chair":[{"op":"Spawn","actor":"nerisya","to":[575,380]},{"op":"Spawn","actor":"livia","to":[575,352]},{"op":"Seat","actor":"nerisya","enabled":true},{"op":"Assist","enabled":true,"rider":"nerisya","helper":"livia"},{"op":"CharacterSwitch","channel":"control","actor":"livia"}],
-  "dismount":[{"op":"Assist","enabled":false},{"op":"Seat","actor":"nerisya","enabled":false},{"op":"CharacterSwitch","channel":"control","actor":"nerisya"}]
+  "chair": [
+    {
+      "op": "Spawn",
+      "actor": "nerisya",
+      "to": [
+        575,
+        380
+      ]
+    },
+    {
+      "op": "Spawn",
+      "actor": "livia",
+      "to": [
+        575,
+        352
+      ]
+    },
+    {
+      "op": "Seat",
+      "actor": "nerisya",
+      "enabled": true
+    },
+    {
+      "op": "Assist",
+      "enabled": true,
+      "rider": "nerisya",
+      "helper": "livia"
+    },
+    {
+      "op": "CharacterSwitch",
+      "channel": "control",
+      "actor": "livia"
+    }
+  ],
+  "dismount": [
+    {
+      "op": "Assist",
+      "enabled": false
+    },
+    {
+      "op": "Seat",
+      "actor": "nerisya",
+      "enabled": false
+    },
+    {
+      "op": "CharacterSwitch",
+      "channel": "control",
+      "actor": "nerisya"
+    }
+  ],
+  "train_nerisya": [
+    {
+      "op": "Unlock",
+      "actor": "nerisya",
+      "id": "star"
+    },
+    {
+      "op": "Unlock",
+      "actor": "nerisya",
+      "id": "ray"
+    },
+    {
+      "op": "Unlock",
+      "actor": "nerisya",
+      "id": "fan"
+    },
+    {
+      "op": "Unlock",
+      "actor": "nerisya",
+      "id": "nova"
+    },
+    {
+      "op": "SceneChange",
+      "id": "Test_CombatArena"
+    },
+    {
+      "op": "CharacterSwitch",
+      "actor": "nerisya",
+      "channel": "view"
+    },
+    {
+      "op": "Camera",
+      "actor": "nerisya"
+    },
+    {
+      "op": "BattleStart",
+      "actor": "nerisya",
+      "enemy": "sentinel",
+      "start": [
+        540,
+        385
+      ],
+      "spawns": [
+        [
+          770,
+          380
+        ]
+      ],
+      "allow_switch": false
+    },
+    {
+      "op": "Wait",
+      "flag": "battle_finished"
+    },
+    {
+      "op": "BattleEnd",
+      "then": "debrief"
+    }
+  ],
+  "train_noa": [
+    {
+      "op": "Unlock",
+      "actor": "noa",
+      "id": "rush"
+    },
+    {
+      "op": "Unlock",
+      "actor": "noa",
+      "id": "sprint"
+    },
+    {
+      "op": "Unlock",
+      "actor": "noa",
+      "id": "strike"
+    },
+    {
+      "op": "Unlock",
+      "actor": "noa",
+      "id": "sweep"
+    },
+    {
+      "op": "SceneChange",
+      "id": "Test_CombatArena"
+    },
+    {
+      "op": "CharacterSwitch",
+      "actor": "noa",
+      "channel": "view"
+    },
+    {
+      "op": "Camera",
+      "actor": "noa"
+    },
+    {
+      "op": "BattleStart",
+      "actor": "noa",
+      "enemy": "sentinel",
+      "start": [
+        540,
+        385
+      ],
+      "spawns": [
+        [
+          770,
+          380
+        ]
+      ],
+      "allow_switch": false
+    },
+    {
+      "op": "Wait",
+      "flag": "battle_finished"
+    },
+    {
+      "op": "BattleEnd",
+      "then": "debrief"
+    }
+  ],
+  "encounter": [
+    {
+      "op": "Call",
+      "id": "rehearsal"
+    },
+    {
+      "op": "Dialogue",
+      "actor": "noa",
+      "id": "alert"
+    },
+    {
+      "op": "Call",
+      "id": "train_noa"
+    }
+  ],
+  "debrief": [
+    {
+      "op": "Condition",
+      "flag": "battle_result",
+      "equals": "victory",
+      "then": [
+        {
+          "op": "Dialogue",
+          "actor": "nerisya",
+          "id": "return"
+        }
+      ],
+      "else": [
+        {
+          "op": "Dialogue",
+          "actor": "livia",
+          "id": "retreat"
+        }
+      ]
+    },
+    {
+      "op": "SceneChange",
+      "id": "Test_EventRoom"
+    },
+    {
+      "op": "Recover",
+      "actor": "noa"
+    },
+    {
+      "op": "Recover",
+      "actor": "nerisya"
+    },
+    {
+      "op": "CharacterSwitch",
+      "actor": "nerisya",
+      "channel": "view"
+    },
+    {
+      "op": "CharacterSwitch",
+      "actor": "nerisya",
+      "channel": "control"
+    },
+    {
+      "op": "Camera",
+      "actor": "nerisya"
+    }
+  ]
 }

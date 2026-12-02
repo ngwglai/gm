@@ -4,6 +4,7 @@ const Party = preload("res://systems/party.gd")
 const Runner = preload("res://systems/event_runner.gd")
 var party := Party.new()
 var runner: RefCounted
+var combat: RefCounted
 var dialogue: Node
 var maps: Dictionary
 var map_id := "Test_EventRoom"
@@ -14,6 +15,7 @@ var objects := {}
 func _init(dialogue_service: Node) -> void:
 	dialogue = dialogue_service
 	maps = read_catalog("maps")
+	combat = preload("res://systems/combat.gd").new(party,read_catalog("skills"),read_catalog("enemies"))
 	runner = Runner.new(self, read_catalog("events"))
 
 func read_catalog(id: String) -> Dictionary:
@@ -40,6 +42,7 @@ func snapshot() -> Dictionary:
 		"camera":[camera.x,camera.y],"objects":objects.duplicate(true)}
 
 func restore(data: Dictionary) -> void:
+	combat.reset()
 	dialogue.cancel()
 	party.restore(data.party)
 	flags = data.flags.duplicate(true)
@@ -51,6 +54,12 @@ func tick(delta: float) -> void:
 	if runner.paused:
 		return
 	party.tick(delta)
+	var fighting: bool = combat.active
+	combat.tick(delta)
+	if fighting and not combat.active:
+		flags.battle_finished = true
+		flags.battle_result = combat.result
+		set_control(false)
 	runner.tick(delta)
 	if party.visible_actor(party.camera_target):
 		camera = camera.lerp(party.actors[party.camera_target].position, 1.0-exp(-6*delta))
@@ -117,8 +126,25 @@ func command(c: Dictionary, s: Dictionary, delta: float) -> int:
 				return Runner.FAILED
 		"SetFlag": flags[c.flag] = c.get("value",true)
 		"SceneChange": return Runner.DONE if change_map(c.id) else Runner.FAILED
-		"CharacterSwitch": return Runner.DONE if party.select(c.channel,id) else Runner.FAILED
+		"CharacterSwitch":
+			if combat.active and c.channel == "control":
+				return Runner.DONE if combat.switch_to(id) else Runner.FAILED
+			return Runner.DONE if party.select(c.channel,id) else Runner.FAILED
 		"PlayerControl": set_control(c.enabled)
+		"Unlock": return Runner.DONE if combat.skills.unlock(a,c.id) else Runner.FAILED
+		"Recover": a.recover("hp",a.profile.max.hp)
+		"BattleStart":
+			if not combat.start(c):
+				return Runner.FAILED
+			flags.battle_finished = false
+			flags.battle_result = ""
+			set_control(true)
+		"BattleEnd":
+			if combat.active:
+				combat.finish(c.get("result","withdrawn"))
+			flags.battle_result = combat.result
+			flags.battle_finished = true
+			set_control(false)
 		"Seat":
 			a.seated = c.enabled
 			if not a.seated and party.passenger == id:

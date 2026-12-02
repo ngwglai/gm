@@ -91,12 +91,25 @@ func step(track: Dictionary, delta: float, depth: int) -> int:
 					return FAILED
 				if status == PENDING:
 					result = PENDING
+		"BattleEnd":
+			if not state.has("child"):
+				result = host.get_ref().command(command,state,delta)
+				if result != DONE or not command.has("then"):
+					return result if result != DONE else advance(track)
+				if not catalog.has(command.then):
+					error = "Unknown battle continuation"
+					return FAILED
+				state.child = lane(catalog[command.then])
+			result = step(state.child,delta,depth+1)
 		_:
 			result = host.get_ref().command(command, state, delta)
 	if result == FAILED:
 		error = "%s[%d] %s" % [active, track.index, command]
 	if result == DONE:
-		track.index += 1
-		track.state = {}
-		return DONE if track.index >= track.commands.size() else PENDING
+		return advance(track)
 	return result
+
+func advance(track: Dictionary) -> int:
+	track.index += 1
+	track.state = {}
+	return DONE if track.index >= track.commands.size() else PENDING

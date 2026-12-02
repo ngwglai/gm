@@ -87,5 +87,23 @@ func run() -> void:
 	combat.enemies[0].damage(1000)
 	combat.tick(0.1)
 	check(combat.result == "victory", "enemy death and result")
+	var story = preload("res://systems/session.gd").new(root.get_node("DialogueManager"))
+	story.runner.start("encounter")
+	var saw_battle := false
+	var ending := false
+	for frame in 900:
+		story.tick(1.0/60)
+		if story.dialogue.is_active():
+			ending = ending or story.dialogue.get_current_line().get("text","").contains("欢迎回来")
+			story.dialogue.advance()
+		if story.combat.active:
+			saw_battle = story.party.controlled == "noa" and story.party.viewpoint == "noa" and story.map_id == "Test_CombatArena"
+			var target = story.combat.enemies[0].position
+			story.party.move("noa", story.party.actors.noa.position.direction_to(target)*2,"walk")
+			story.combat.cast("strike",target)
+		if story.runner.active.is_empty():
+			break
+	check(saw_battle and ending and story.flag("battle_result") == "victory", "dialogue to active battle and debrief")
+	check(story.runner.active == "" and story.party.controlled == "nerisya" and story.party.viewpoint == "nerisya" and story.party.input_enabled, "story returns to Nerisya")
 	print("Phase 2 checks: ", count, " failures: ", failed)
 	quit(int(failed > 0))
