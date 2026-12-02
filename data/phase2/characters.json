@@ -26,7 +26,7 @@
       "regen": 2
     },
     "chair": "passenger",
-    "atlas": "res://assets/characters/nerisya.svg"
+    "atlas": "res://assets/characters/nerisya.webp"
   },
   "noa": {
     "name": "诺娅",
@@ -44,7 +44,7 @@
       "run": 0.055
     },
     "default_move": "walk",
-    "atlas": "res://assets/characters/noa.svg"
+    "atlas": "res://assets/characters/noa.webp"
   },
   "livia": {
     "name": "丽薇雅",
@@ -62,6 +62,6 @@
     },
     "default_move": "walk",
     "chair": "pusher",
-    "atlas": "res://assets/characters/livia.svg"
+    "atlas": "res://assets/characters/livia.webp"
   }
 }
