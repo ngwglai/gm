@@ -23,5 +23,21 @@ func run() -> void:
 	check(warrior.spend("sp", 10000) and warrior.pools.sp == 80, "unlimited SP")
 	check(helper.spend("sp", 10) and helper.pools.hp == 70 and helper.pools.mp == 32 and helper.pools.sp == 60, "finite independent pools")
 	check(is_equal_approx(mage.damage(10), 3) and mage.pools.sp == 28, "shield defense")
+	var party = preload("res://systems/party.gd").new()
+	var rider = party.actors.nerisya
+	var pusher = party.actors.livia
+	pusher.position = rider.position + Vector2(0, -30)
+	rider.seated = true
+	check(party.assistance("nerisya","livia"), "wheelchair interaction")
+	check(party.move("nerisya",Vector2(50,0),"walk") and rider.pools.sp == 28 and is_equal_approx(pusher.pools.sp,68.2), "pusher alone pays discounted SP")
+	check(rider.position == pusher.position + Vector2(0,22), "paired movement")
+	party.tick(0.5)
+	check(is_equal_approx(pusher.pools.sp,69.2), "aura regeneration")
+	party.release()
+	pusher.position = Vector2(1100,500)
+	check(party.aura("livia","regen") == 0, "outside aura")
+	party.select("control","noa")
+	party.select("camera","livia")
+	check(party.viewpoint == "nerisya" and party.controlled == "noa" and party.camera_target == "livia", "independent perspective")
 	print("Phase 2 checks: ", count, " failures: ", failed)
 	quit(int(failed > 0))
