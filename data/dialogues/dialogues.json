@@ -1,5 +1,8 @@
 {
   "dialogues": {
+    "world_nerisya": {"lines": [{"speaker": "奈莉茜", "text": "从广场向西走，就能回家。"}]},
+    "world_livia": {"lines": [{"speaker": "丽薇雅", "text": "需要我推轮椅的话，就叫我。"}]},
+    "world_noa": {"lines": [{"speaker": "诺娅", "text": "东面的路通向骑士团。"}]},
     "livia_intro": {
       "lines": [
         {

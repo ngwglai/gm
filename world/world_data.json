@@ -1,0 +1,88 @@
+{
+  "doors": {
+    "courtyard.south": {
+      "building": "courtyard",
+      "name": "奈莉茜四合院",
+      "outside": [
+        1824.0,
+        2640
+      ],
+      "inside": [
+        864.0,
+        1296
+      ],
+      "scene": "courtyard_interior",
+      "enter_facing": [
+        0,
+        -1
+      ],
+      "exit_facing": [
+        0,
+        1
+      ]
+    },
+    "palace.south": {
+      "building": "palace",
+      "name": "行政宫殿",
+      "outside": [
+        4448.0,
+        2352
+      ],
+      "inside": [
+        1216.0,
+        1616
+      ],
+      "scene": "palace_interior",
+      "enter_facing": [
+        0,
+        -1
+      ],
+      "exit_facing": [
+        0,
+        1
+      ]
+    },
+    "knights.south": {
+      "building": "knights",
+      "name": "骑士团住所",
+      "outside": [
+        7104.0,
+        4336
+      ],
+      "inside": [
+        1088.0,
+        1616
+      ],
+      "scene": "knights_interior",
+      "enter_facing": [
+        0,
+        -1
+      ],
+      "exit_facing": [
+        0,
+        1
+      ]
+    },
+    "orphanage.south": {
+      "building": "orphanage",
+      "name": "郊区孤儿院",
+      "outside": [
+        1344.0,
+        5456
+      ],
+      "inside": [
+        896.0,
+        1360
+      ],
+      "scene": "orphanage_interior",
+      "enter_facing": [
+        0,
+        -1
+      ],
+      "exit_facing": [
+        0,
+        1
+      ]
+    }
+  }
+}

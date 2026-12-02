@@ -137,3 +137,9 @@ func save_stage(payload: Dictionary) -> bool:
 
 func load_stage() -> Dictionary:
 	return _read_save(_storage_directory() + "/phase2.json")
+
+func save_exploration(payload: Dictionary) -> bool:
+	return _write_save(_storage_directory() + "/exploration.json",payload)
+
+func load_exploration() -> Dictionary:
+	return _read_save(_storage_directory() + "/exploration.json")

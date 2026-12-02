@@ -99,7 +99,7 @@ func command(c: Dictionary, s: Dictionary, delta: float) -> int:
 			return Runner.PENDING if s.generation == dialogue_generation and dialogue.is_active() else Runner.DONE
 		"Move":
 			var target := point(c.to)
-			if not party.BOUNDS.has_point(target) or not party.visible_actor(id):
+			if not party.movement_bounds.has_point(target) or not party.visible_actor(id):
 				return Runner.FAILED
 			var speed: float = c.get("speed",180)
 			var before: Vector2 = a.position
