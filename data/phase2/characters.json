@@ -1,0 +1,5 @@
+{
+  "nerisya":{"name":"奈莉茜","role":"mage","max":{"hp":40,"mp":100,"sp":28},"infinite":["mp"],"movement":{"walk":0.03,"run":0.05,"magic":0},"default_move":"magic","shield":{"ratio":0.7,"mp_per_point":1},"aura":{"radius":165,"discount":0.4,"regen":2},"chair":"passenger"},
+  "noa":{"name":"诺娅","role":"warrior","max":{"hp":110,"mp":18,"sp":80},"infinite":["sp"],"movement":{"walk":0.035,"run":0.055},"default_move":"walk"},
+  "livia":{"name":"丽薇雅","role":"civilian","max":{"hp":70,"mp":32,"sp":70},"infinite":[],"movement":{"walk":0.035,"run":0.055,"assist":0.06},"default_move":"walk","chair":"pusher"}
+}
