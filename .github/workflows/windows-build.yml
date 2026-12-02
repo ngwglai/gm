@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - phase2/story-runtime
+      - feature/world-map-v1
     paths:
       - "project.godot"
       - "export_presets.cfg"
@@ -13,6 +14,9 @@ on:
       - "assets/**"
       - "data/**"
       - "tests/**"
+      - "world/**"
+      - "systems/**"
+      - "docs/world-map-v1/**"
       - ".github/workflows/**"
   pull_request:
     paths:
@@ -23,6 +27,9 @@ on:
       - "assets/**"
       - "data/**"
       - "tests/**"
+      - "world/**"
+      - "systems/**"
+      - "docs/world-map-v1/**"
       - ".github/workflows/**"
   workflow_dispatch:
 
