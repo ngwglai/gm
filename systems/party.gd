@@ -2,6 +2,8 @@ extends RefCounted
 
 const Character = preload("res://systems/character.gd")
 const BOUNDS := Rect2(80, 145, 1120, 440)
+var movement_bounds := BOUNDS
+var resolve_movement: Callable
 var actors := {}
 var viewpoint := "nerisya"
 var controlled := "nerisya"
@@ -71,8 +73,10 @@ func move(id: String, offset: Vector2, mode: String) -> bool:
 		mode = actor.profile.default_move
 	if mode != "story" and not actor.profile.movement.has(mode):
 		return false
-	var end := BOUNDS.end - Vector2(0, 22 if id == pusher else 0)
-	var target: Vector2 = (actor.position + offset).clamp(BOUNDS.position, end)
+	var end := movement_bounds.end - Vector2(0, 22 if id == pusher else 0)
+	var target: Vector2 = (actor.position + offset).clamp(movement_bounds.position, end)
+	if resolve_movement.is_valid():
+		target = resolve_movement.call(actor.position,target,id == pusher)
 	var distance: float = actor.position.distance_to(target)
 	var cost: float = actor.profile.movement.get(mode, 0.0) * distance * (1.0 - aura(id, "discount"))
 	if not actor.spend("sp", cost):

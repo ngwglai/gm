@@ -46,6 +46,7 @@ func setup_hud() -> void:
 	for id in session.maps:
 		entries.append({"name":id + " · " + session.maps[id].name,"map":id})
 	entries.append_array(session.read_catalog("menu").legacy)
+	entries.append({"name":"回到正式世界 · 宫前广场","world":true})
 	for i in entries.size():
 		menu.add_item(entries[i].name,i)
 	menu.id_pressed.connect(choose)
@@ -72,7 +73,9 @@ func choose(index: int) -> void:
 	if session.runner.active != "":
 		session.runner.cancel()
 	var entry: Dictionary = entries[index]
-	if entry.has("event"):
+	if entry.has("world"):
+		get_tree().change_scene_to_file("res://world/world.tscn")
+	elif entry.has("event"):
 		session.runner.start(entry.event)
 	elif entry.has("map"):
 		session.change_map(entry.map)

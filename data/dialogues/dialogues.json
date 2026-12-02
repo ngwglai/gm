@@ -1,5 +1,29 @@
 {
   "dialogues": {
+    "world_nerisya": {
+      "lines": [
+        {
+          "speaker": "奈莉茜",
+          "text": "从广场向西走，就能回家。"
+        }
+      ]
+    },
+    "world_livia": {
+      "lines": [
+        {
+          "speaker": "丽薇雅",
+          "text": "需要我推轮椅的话，就叫我。"
+        }
+      ]
+    },
+    "world_noa": {
+      "lines": [
+        {
+          "speaker": "诺娅",
+          "text": "东面的路通向骑士团。"
+        }
+      ]
+    },
     "livia_intro": {
       "lines": [
         {
@@ -300,6 +324,102 @@
           "speaker": "丽薇雅",
           "portrait": "livia",
           "text": "训练先到这里。回来休息一下吧。"
+        }
+      ]
+    },
+    "daily_greet": {
+      "lines": [
+        {
+          "speaker": "丽薇雅",
+          "text": "早，奈莉茜。西边餐厅的粥还热着。吃过饭，我们去行政宫殿问问今天的差事吧。"
+        }
+      ]
+    },
+    "daily_meal": {
+      "lines": [
+        {
+          "speaker": "奈莉茜",
+          "text": "粥和面包刚刚好。该去宫殿找值班书记了。"
+        }
+      ]
+    },
+    "daily_accept": {
+      "lines": [
+        {
+          "speaker": "值班书记",
+          "text": "想请你们送一本训练记录。先去骑士团的训练靶旁，两人换手演练一场，再把记录送去孤儿院。"
+        }
+      ]
+    },
+    "daily_train": {
+      "lines": [
+        {
+          "speaker": "诺娅",
+          "text": "先让奈莉茜起手，按 Tab 换我上场。方向键移动，按 1 攻击；鼠标也可以瞄准施放。"
+        }
+      ]
+    },
+    "daily_win": {
+      "lines": [
+        {
+          "speaker": "诺娅",
+          "text": "换手配合成功。带上记录，我们去孤儿院。"
+        }
+      ]
+    },
+    "daily_retry": {
+      "lines": [
+        {
+          "speaker": "诺娅",
+          "text": "这一轮赢了。再试一次，记得按 Tab 换人配合。"
+        }
+      ]
+    },
+    "daily_loss": {
+      "lines": [
+        {
+          "speaker": "诺娅",
+          "text": "先喘口气。准备好可以再来一轮。"
+        }
+      ]
+    },
+    "daily_deliver": {
+      "lines": [
+        {
+          "speaker": "孤儿院照料员",
+          "text": "收到了！有了这份记录，明天就能给孩子们安排练习。辛苦了，回家歇歇吧。"
+        }
+      ]
+    },
+    "daily_morning": {
+      "lines": [
+        {
+          "speaker": "奈莉茜",
+          "text": "又是一个清晨。昨天的委托已经交妥，今天慢慢来吧。"
+        }
+      ]
+    },
+    "daily_clerk_idle": {
+      "lines": [
+        {
+          "speaker": "值班书记",
+          "text": "我在这里登记往来的委托。早餐过后再来看看吧。"
+        }
+      ]
+    },
+    "daily_keeper_idle": {
+      "lines": [
+        {
+          "speaker": "孤儿院照料员",
+          "text": "孩子们正等着骑士团的训练记录。"
+        }
+      ]
+    },
+    "daily_courier_idle": {
+      "lines": [
+        {
+          "speaker": "往返信使",
+          "text": "早上八点出发去孤儿院，下午四点回宫殿。"
         }
       ]
     }

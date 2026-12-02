@@ -2,6 +2,7 @@ extends RefCounted
 
 signal performed(actor: String, skill: String, effect: Dictionary)
 var definitions: Dictionary
+var dash_resolver: Callable
 var bolts: Array = []
 
 func _init(data: Dictionary) -> void:
@@ -32,7 +33,10 @@ func cast(actor, id: String, aim: Vector2, enemies: Array) -> bool:
 	if d.kind == "Projectile":
 		bolts.append({"p":origin,"dir":dir,"left":d.reach,"d":d})
 	elif d.kind == "Dash":
-		target = target.clamp(Vector2(80,145),Vector2(1200,585))
+		if dash_resolver.is_valid():
+			target = dash_resolver.call(origin,target,false)
+		else:
+			target = target.clamp(Vector2(80,145),Vector2(1200,585))
 		actor.position = target
 	if d.kind != "Projectile" and d.damage > 0:
 		for enemy in enemies:

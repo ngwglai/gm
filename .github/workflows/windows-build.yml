@@ -5,6 +5,8 @@ on:
     branches:
       - main
       - phase2/story-runtime
+      - feature/world-map-v1
+      - feature/world-daily-v3
     paths:
       - "project.godot"
       - "export_presets.cfg"
@@ -13,6 +15,9 @@ on:
       - "assets/**"
       - "data/**"
       - "tests/**"
+      - "world/**"
+      - "systems/**"
+      - "docs/world-map-v1/**"
       - ".github/workflows/**"
   pull_request:
     paths:
@@ -23,6 +28,9 @@ on:
       - "assets/**"
       - "data/**"
       - "tests/**"
+      - "world/**"
+      - "systems/**"
+      - "docs/world-map-v1/**"
       - ".github/workflows/**"
   workflow_dispatch:
 
@@ -65,6 +73,16 @@ jobs:
         run: |
           ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --path . -s tests/phase2.gd"
           ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --path . res://tests/client_flow.tscn"
+
+      - name: Verify world maps and travel
+        timeout-minutes: 3
+        shell: pwsh
+        run: ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --path . res://tests/world_map.tscn"
+
+      - name: Verify daily gameplay
+        timeout-minutes: 3
+        shell: pwsh
+        run: ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --path . res://tests/daily.tscn"
 
       - name: Run P0 core tests
         timeout-minutes: 3
