@@ -257,6 +257,51 @@
           "text": "这里陈列着王宫收藏的绘画和装饰品。走廊尽头仍然可以返回卧室区域。"
         }
       ]
+    },
+    "rehearsal_1": {
+      "lines": [
+        {
+          "speaker": "奈莉茜",
+          "portrait": "nerisya",
+          "text": "丽薇雅，能陪我到窗边去吗？"
+        }
+      ]
+    },
+    "rehearsal_2": {
+      "lines": [
+        {
+          "speaker": "丽薇雅",
+          "portrait": "livia",
+          "text": "当然。诺娅，你听见门外的脚步声了吗？"
+        }
+      ]
+    },
+    "alert": {
+      "lines": [
+        {
+          "speaker": "诺娅",
+          "portrait": "noa",
+          "text": "有东西闯进了训练场。两位留在这里，我去看看。"
+        }
+      ]
+    },
+    "return": {
+      "lines": [
+        {
+          "speaker": "奈莉茜",
+          "portrait": "nerisya",
+          "text": "听，走廊又安静下来了。诺娅，欢迎回来。"
+        }
+      ]
+    },
+    "retreat": {
+      "lines": [
+        {
+          "speaker": "丽薇雅",
+          "portrait": "livia",
+          "text": "训练先到这里。回来休息一下吧。"
+        }
+      ]
     }
   }
 }

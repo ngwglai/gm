@@ -129,3 +129,11 @@ func _autosave_path() -> String:
 
 func _storage_directory() -> String:
 	return _storage_directory_override if not _storage_directory_override.is_empty() else SAVE_DIRECTORY
+
+
+func save_stage(payload: Dictionary) -> bool:
+	return _write_save(_storage_directory() + "/phase2.json",payload)
+
+
+func load_stage() -> Dictionary:
+	return _read_save(_storage_directory() + "/phase2.json")

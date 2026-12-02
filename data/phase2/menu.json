@@ -1,0 +1,42 @@
+{
+  "events": [
+    {
+      "name": "完整剧情与战斗",
+      "event": "encounter"
+    },
+    {
+      "name": "多人并行演出",
+      "event": "rehearsal"
+    },
+    {
+      "name": "奈莉茜 · 魔法训练",
+      "event": "train_nerisya"
+    },
+    {
+      "name": "诺娅 · 格斗训练",
+      "event": "train_noa"
+    },
+    {
+      "name": "开始轮椅协助",
+      "event": "chair"
+    },
+    {
+      "name": "结束轮椅协助",
+      "event": "dismount"
+    }
+  ],
+  "legacy": [
+    {
+      "name": "P0 原型 · 卧室",
+      "legacy": "bedroom"
+    },
+    {
+      "name": "P0 原型 · 走廊",
+      "legacy": "corridor"
+    },
+    {
+      "name": "P0 原型 · 收藏廊",
+      "legacy": "gallery"
+    }
+  ]
+}

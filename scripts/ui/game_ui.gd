@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const CharacterArt = preload("res://scripts/characters/character_art.gd")
+
 signal save_slot_requested(slot: int)
 signal load_slot_requested(slot: int)
 signal load_autosave_requested
@@ -91,7 +93,7 @@ func _create_hud() -> void:
 	help_panel.add_child(help_margin)
 
 	var help_label := Label.new()
-	help_label.text = "GM · 王宫日常  /  当前角色：诺娅\nWASD 移动   E 交互/继续   1-3 选项   Esc 菜单   F5/F9 存读档"
+	help_label.text = "P0 测试地图  /  诺娅   ·   F1 返回测试大厅\nWASD 移动   E 交互/继续   1-3 选项   Esc 菜单   F5/F9 存读档"
 	help_label.add_theme_font_size_override("font_size", 14)
 	help_label.add_theme_color_override("font_color", Color("#f8f0e8"))
 	help_margin.add_child(help_label)
@@ -280,13 +282,7 @@ func _on_dialogue_line_changed(line: Dictionary) -> void:
 	_speaker_label.text = str(line.get("speaker", ""))
 	_dialogue_text.text = str(line.get("text", ""))
 	var portrait_id: String = str(line.get("portrait", ""))
-	var portrait_paths := {
-		"livia": "res://assets/portraits/livia.jpg",
-		"nerisya": "res://assets/portraits/nerisya.jpg",
-		"noa": "res://assets/portraits/noa.jpg"
-	}
-	var portrait_path: String = portrait_paths.get(portrait_id, "")
-	_portrait_texture.texture = load(portrait_path) if not portrait_path.is_empty() else null
+	_portrait_texture.texture = CharacterArt.portrait_texture(portrait_id)
 	var expression_names := {
 		"concerned": "担心",
 		"gentle": "温柔",

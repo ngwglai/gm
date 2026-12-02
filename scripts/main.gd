@@ -30,7 +30,10 @@ func _ready() -> void:
 	game_ui.load_autosave_requested.connect(_on_load_autosave_requested)
 	game_ui.resume_requested.connect(_resume_game)
 
-	_change_map("bedroom", "player_start", false)
+	var test_map: String = get_tree().get_meta("test_map","bedroom")
+	if get_tree().has_meta("test_map"):
+		get_tree().remove_meta("test_map")
+	_change_map(test_map, "player_start", false)
 	if SaveManager.load_autosave().is_empty():
 		_save_autosave()
 	game_ui.show_toast("《今天也要乖乖躺着》")
@@ -54,6 +57,10 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and event.keycode == KEY_F1:
+		DialogueManager.cancel()
+		get_tree().change_scene_to_file("res://scenes/phase2.tscn")
+		return
 	if event.is_action_pressed("pause"):
 		if DialogueManager.is_active():
 			DialogueManager.cancel()

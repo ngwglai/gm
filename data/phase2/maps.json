@@ -1,0 +1,41 @@
+{
+  "Test_EventRoom": {
+    "name": "演出排练厅",
+    "floor": "26373e",
+    "accent": "90bcab"
+  },
+  "Test_CombatArena": {
+    "name": "王宫训练场",
+    "floor": "373038",
+    "accent": "d3987a"
+  },
+  "Test_Bedroom": {
+    "name": "王宫卧室",
+    "floor": "373340",
+    "accent": "d9bfca",
+    "interact": "chair_ready"
+  },
+  "Test_Corridor": {
+    "name": "王宫回廊",
+    "floor": "2d3640",
+    "accent": "a7b4c9",
+    "zones": [
+      {
+        "at": [
+          840,
+          360
+        ],
+        "radius": 50,
+        "event": "corridor_arrival",
+        "once": "corridor_seen",
+        "label": "回廊 · 会合处"
+      }
+    ]
+  },
+  "Test_Gallery": {
+    "name": "王宫收藏廊",
+    "floor": "343a34",
+    "accent": "c4bb94",
+    "interact": "gallery_meeting"
+  }
+}

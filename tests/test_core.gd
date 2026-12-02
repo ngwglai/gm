@@ -1,5 +1,7 @@
 extends Node
 
+const CharacterArt = preload("res://scripts/characters/character_art.gd")
+
 var _failed: bool = false
 var _map_change_requests: Array = []
 
@@ -100,6 +102,12 @@ func _run_tests() -> void:
 	_check(ResourceLoader.exists("res://assets/characters/noa.svg"), "Noa sprite atlas imported")
 	_check(ResourceLoader.exists("res://assets/characters/livia.svg"), "Livia sprite atlas imported")
 	_check(ResourceLoader.exists("res://assets/characters/nerisya.svg"), "Nerisya sprite atlas imported")
+	_check(ResourceLoader.exists("res://assets/characters/noa.webp"), "Noa Image2.6 sprite imported")
+	_check(ResourceLoader.exists("res://assets/characters/livia.webp"), "Livia Image2.6 sprite imported")
+	_check(ResourceLoader.exists("res://assets/characters/nerisya.webp"), "Nerisya Image2.6 sprite imported")
+	_check(ResourceLoader.exists("res://assets/portraits/characters.webp"), "Image2.6 dialogue portrait atlas imported")
+	_check(CharacterArt.texture_for("noa").get_width() == 64, "Noa Image2.6 atlas dimensions")
+	_check(CharacterArt.portrait_texture("nerisya").get_width() == 96, "Nerisya Image2.6 portrait crop")
 
 	# Manual and automatic save serialization.
 	var test_payload := {
