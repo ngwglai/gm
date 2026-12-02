@@ -1,0 +1,545 @@
+{
+  "clock": {
+    "start": 420,
+    "rate": 0.35
+  },
+  "spawn": {
+    "map": "courtyard_interior",
+    "party": {
+      "nerisya": [
+        610,
+        180
+      ],
+      "livia": [
+        647,
+        180
+      ],
+      "noa": [
+        716,
+        182
+      ]
+    }
+  },
+  "npcs": {
+    "clerk": {
+      "name": "值班书记",
+      "skin": "noa",
+      "speed": 95,
+      "schedule": [
+        {
+          "minute": 0,
+          "map": "palace_interior",
+          "at": [
+            1200,
+            1450
+          ]
+        },
+        {
+          "minute": 600,
+          "map": "palace_interior",
+          "at": [
+            1270,
+            1370
+          ]
+        }
+      ],
+      "event": "clerk_idle"
+    },
+    "keeper": {
+      "name": "孤儿院照料员",
+      "skin": "livia",
+      "speed": 95,
+      "schedule": [
+        {
+          "minute": 0,
+          "map": "orphanage_interior",
+          "at": [
+            895,
+            1210
+          ]
+        },
+        {
+          "minute": 720,
+          "map": "orphanage_interior",
+          "at": [
+            925,
+            1140
+          ]
+        }
+      ],
+      "event": "keeper_idle"
+    },
+    "courier": {
+      "name": "往返信使",
+      "skin": "nerisya",
+      "speed": 95,
+      "schedule": [
+        {
+          "minute": 0,
+          "map": "palace_interior",
+          "at": [
+            1270,
+            1480
+          ]
+        },
+        {
+          "minute": 480,
+          "map": "orphanage_interior",
+          "at": [
+            860,
+            1230
+          ]
+        },
+        {
+          "minute": 960,
+          "map": "palace_interior",
+          "at": [
+            1270,
+            1480
+          ]
+        }
+      ],
+      "event": "courier_idle"
+    }
+  },
+  "quests": {
+    "delivery": {
+      "name": "一册训练记录",
+      "requires": {
+        "flags": {
+          "breakfast": true
+        }
+      },
+      "stages": [
+        "到骑士团中央训练场，切换角色并赢得演练。",
+        "把训练记录交给孤儿院南门内的照料员。"
+      ]
+    }
+  },
+  "fixtures": {
+    "床铺": "sleep",
+    "圆桌": "meal",
+    "坐凳": "sit",
+    "书架": "read",
+    "训练靶": "train"
+  },
+  "activities": {
+    "sleep": {
+      "label": "睡到次日七时",
+      "next_day": 420,
+      "recover": {
+        "hp": 999,
+        "mp": 999,
+        "sp": 999
+      }
+    },
+    "meal": {
+      "label": "用餐",
+      "minutes": 25,
+      "recover": {
+        "sp": 24
+      }
+    },
+    "sit": {
+      "label": "坐下",
+      "posture": "sitting",
+      "minutes": 2,
+      "recover": {
+        "sp": 10
+      }
+    },
+    "read": {
+      "label": "阅读",
+      "minutes": 20,
+      "recover": {
+        "mp": 8
+      }
+    },
+    "train": {
+      "label": "训练",
+      "minutes": 30
+    }
+  },
+  "hints": [
+    {
+      "when": {
+        "flags": {
+          "greeted": false
+        }
+      },
+      "text": "卧室 · 走近丽薇雅，按 E 交谈"
+    },
+    {
+      "when": {
+        "flags": {
+          "breakfast": false
+        }
+      },
+      "text": "四合院西侧餐厅 · 到圆桌旁用早餐"
+    },
+    {
+      "when": {
+        "quest": "delivery",
+        "status": "completed",
+        "flags": {
+          "day_done": false
+        }
+      },
+      "text": "四合院 · 回到床边休息"
+    },
+    {
+      "when": {
+        "flags": {
+          "day_done": true
+        }
+      },
+      "text": "日常委托已结束 · 可以继续自由活动"
+    },
+    {
+      "when": {},
+      "text": "行政宫殿 · 与南门内的值班书记交谈"
+    }
+  ],
+  "events": {
+    "greeting": [
+      {
+        "op": "Dialogue",
+        "id": "daily_greet",
+        "focus": false
+      },
+      {
+        "op": "SetFlag",
+        "flag": "greeted"
+      }
+    ],
+    "breakfast": [
+      {
+        "op": "Activity",
+        "id": "meal"
+      },
+      {
+        "op": "Dialogue",
+        "id": "daily_meal",
+        "focus": false
+      },
+      {
+        "op": "SetFlag",
+        "flag": "breakfast"
+      }
+    ],
+    "commission": [
+      {
+        "op": "Dialogue",
+        "id": "daily_accept",
+        "focus": false
+      },
+      {
+        "op": "Quest",
+        "id": "delivery",
+        "mode": "accept"
+      }
+    ],
+    "deliver": [
+      {
+        "op": "Dialogue",
+        "id": "daily_deliver",
+        "focus": false
+      },
+      {
+        "op": "Quest",
+        "id": "delivery",
+        "mode": "advance"
+      }
+    ],
+    "homecoming": [
+      {
+        "op": "Activity",
+        "id": "sleep"
+      },
+      {
+        "op": "Dialogue",
+        "id": "daily_morning",
+        "focus": false
+      },
+      {
+        "op": "SetFlag",
+        "flag": "day_done"
+      }
+    ],
+    "clerk_idle": [
+      {
+        "op": "Dialogue",
+        "id": "daily_clerk_idle",
+        "focus": false
+      }
+    ],
+    "keeper_idle": [
+      {
+        "op": "Dialogue",
+        "id": "daily_keeper_idle",
+        "focus": false
+      }
+    ],
+    "courier_idle": [
+      {
+        "op": "Dialogue",
+        "id": "daily_courier_idle",
+        "focus": false
+      }
+    ],
+    "training": [
+      {
+        "op": "Activity",
+        "id": "train"
+      },
+      {
+        "op": "Dialogue",
+        "id": "daily_train",
+        "focus": false
+      },
+      {
+        "op": "Unlock",
+        "actor": "noa",
+        "id": "strike"
+      },
+      {
+        "op": "Unlock",
+        "actor": "nerisya",
+        "id": "star"
+      },
+      {
+        "op": "Spawn",
+        "actor": "noa",
+        "to": [
+          1080,
+          680
+        ]
+      },
+      {
+        "op": "SetFlag",
+        "flag": "training_switch",
+        "value": false
+      },
+      {
+        "op": "BattleStart",
+        "actor": "nerisya",
+        "enemy": "sentinel",
+        "start": [
+          1070,
+          670
+        ],
+        "spawns": [
+          [
+            1140,
+            670
+          ]
+        ],
+        "allow_switch": true,
+        "switch_flag": "training_switch"
+      },
+      {
+        "op": "Wait",
+        "flag": "battle_finished"
+      },
+      {
+        "op": "Condition",
+        "flag": "battle_result",
+        "equals": "victory",
+        "then": [
+          {
+            "op": "Condition",
+            "flag": "training_switch",
+            "then": [
+              {
+                "op": "Call",
+                "id": "training_credit"
+              }
+            ],
+            "else": [
+              {
+                "op": "Dialogue",
+                "id": "daily_retry",
+                "focus": false
+              }
+            ]
+          }
+        ],
+        "else": [
+          {
+            "op": "Dialogue",
+            "id": "daily_loss",
+            "focus": false
+          }
+        ]
+      },
+      {
+        "op": "Recover",
+        "actor": "nerisya"
+      },
+      {
+        "op": "Recover",
+        "actor": "noa"
+      },
+      {
+        "op": "CharacterSwitch",
+        "actor": "nerisya",
+        "channel": "control"
+      },
+      {
+        "op": "CharacterSwitch",
+        "actor": "nerisya",
+        "channel": "camera"
+      },
+      {
+        "op": "CharacterSwitch",
+        "actor": "nerisya",
+        "channel": "view"
+      }
+    ],
+    "training_credit": [
+      {
+        "op": "Dialogue",
+        "id": "daily_win",
+        "focus": false
+      },
+      {
+        "op": "Quest",
+        "id": "delivery",
+        "mode": "advance_if",
+        "stage": 0
+      }
+    ],
+    "use_sleep": [
+      {
+        "op": "Activity",
+        "id": "sleep"
+      }
+    ],
+    "use_meal": [
+      {
+        "op": "Activity",
+        "id": "meal"
+      }
+    ],
+    "use_sit": [
+      {
+        "op": "Activity",
+        "id": "sit"
+      }
+    ],
+    "use_read": [
+      {
+        "op": "Activity",
+        "id": "read"
+      }
+    ],
+    "use_train": [
+      {
+        "op": "Activity",
+        "id": "train"
+      }
+    ],
+    "world_square": [
+      {
+        "op": "SetFlag",
+        "flag": "visited_square",
+        "value": true
+      }
+    ]
+  },
+  "triggers": [
+    {
+      "on": "talk",
+      "id": "livia",
+      "when": {
+        "map": "courtyard_interior",
+        "actor": "nerisya",
+        "flags": {
+          "greeted": false
+        }
+      },
+      "event": "greeting"
+    },
+    {
+      "on": "use",
+      "id": "meal",
+      "when": {
+        "map": "courtyard_interior",
+        "flags": {
+          "greeted": true,
+          "breakfast": false
+        }
+      },
+      "event": "breakfast"
+    },
+    {
+      "on": "talk",
+      "id": "clerk",
+      "when": {
+        "quest": "delivery",
+        "status": "available",
+        "flags": {
+          "breakfast": true
+        }
+      },
+      "event": "commission"
+    },
+    {
+      "on": "talk",
+      "id": "clerk",
+      "when": {
+        "quest": "delivery",
+        "status": "cancelled",
+        "flags": {
+          "breakfast": true
+        }
+      },
+      "event": "commission"
+    },
+    {
+      "on": "use",
+      "id": "train",
+      "when": {},
+      "event": "training"
+    },
+    {
+      "on": "talk",
+      "id": "keeper",
+      "when": {
+        "quest": "delivery",
+        "stage": 1
+      },
+      "event": "deliver"
+    },
+    {
+      "on": "use",
+      "id": "sleep",
+      "when": {
+        "map": "courtyard_interior",
+        "quest": "delivery",
+        "status": "completed",
+        "flags": {
+          "day_done": false
+        }
+      },
+      "event": "homecoming"
+    },
+    {
+      "on": "observe",
+      "when": {
+        "map": "city",
+        "circle": {
+          "at": [
+            4448,
+            2580
+          ],
+          "radius": 75
+        },
+        "flags": {
+          "visited_square": false
+        }
+      },
+      "event": "world_square"
+    }
+  ]
+}

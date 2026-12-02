@@ -2,7 +2,8 @@ extends RefCounted
 
 # Validate at the dispatch boundary so malformed authored data unwinds the event.
 const REQUIRED := {
-	"Dialogue":["actor","id"],"Move":["actor","to"],"Face":["actor","direction"],
+	"Clock":[],"Quest":["id","mode"],"Activity":["id"],"Schedule":["id"],
+	"Dialogue":["id"],"Move":["actor","to"],"Face":["actor","direction"],
 	"PlayAnimation":["actor","name"],"Wait":[],"Camera":[],"Spawn":["to"],"Despawn":[],
 	"SetFlag":["flag"],"Condition":["flag"],"SceneChange":["id"],"Call":["id"],
 	"Parallel":["branches"],"CharacterSwitch":["actor","channel"],"PlayerControl":["enabled"],
@@ -31,10 +32,12 @@ static func valid(c: Variant) -> bool:
 	for key in ["enabled","focus","allow_switch"]:
 		if c.has(key) and not c[key] is bool:
 			return false
-	for key in ["seconds","speed"]:
+	for key in ["seconds","speed","rate","minutes","next_day"]:
 		if c.has(key) and (not number(c[key]) or c[key] < 0):
 			return false
 	match c.op:
+		"Clock": return c.get("paused",false) is bool and c.get("next_day",0) < 1440
+		"Schedule": return c.has("map") == c.has("to") and c.get("map","") is String
 		"Camera": return c.has("actor") or c.has("to")
 		"Spawn","Despawn": return c.has("actor") != c.has("object")
 		"Wait": return c.has("seconds") or c.has("flag")

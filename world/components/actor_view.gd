@@ -1,6 +1,7 @@
 extends Node2D
 const Art = preload("res://scripts/characters/character_art.gd")
 var actor: RefCounted
+var resting := false
 var selected := false
 
 func _draw() -> void:
@@ -13,4 +14,5 @@ func _draw() -> void:
 		for dx in [-17,17]:
 			draw_circle(Vector2(dx,9),9,Color("#394542"))
 			draw_arc(Vector2(dx,9),8,0,TAU,16,Color("#b2ad99"),2)
+	if resting: draw_set_transform(Vector2(0,7),0,Vector2(1,0.82))
 	Art.draw_character(self,actor.id,Vector2.ZERO,actor.facing,1 if actor.animation == "walk" else 0)

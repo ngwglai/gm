@@ -1,6 +1,6 @@
 extends Node2D
 
-const Session = preload("res://systems/session.gd")
+const Session = preload("res://world/daily_session.gd")
 const ActorView = preload("res://world/components/actor_view.gd")
 const CITY := "city"
 var session: RefCounted
@@ -16,16 +16,22 @@ var speech := Label.new()
 var veil := ColorRect.new()
 var guide := TextureRect.new()
 var pin := ColorRect.new()
+var resident_views := {}
+var battle_view := preload("res://world/components/battle_view.gd").new()
+var journal := Label.new()
+var journal_ids: Array = []
+var journal_index := 0
+var objective := Label.new()
+var status := Label.new()
 var changing := false
 var message := ""
 var message_time := 0.0
 
 func _ready() -> void:
 	y_sort_enabled = true
-	session = Session.new(DialogueManager)
 	doors = JSON.parse_string(FileAccess.get_file_as_string("res://world/world_data.json")).doors
-	session.maps[CITY] = {"name":"王都","zones":[{"at":[4448,2580],"radius":75,"once":"visited_square","event":"world_square"}]}
-	session.runner.catalog.world_square = [{"op":"SetFlag","flag":"visited_square","value":true}]
+	session = Session.new(DialogueManager,doors)
+	session.maps[CITY] = {"name":"王都"}
 	for door in doors.values():
 		var path := "res://world/buildings/%s/interior.tscn" % door.building
 		if ResourceLoader.exists(path):
@@ -46,21 +52,52 @@ func _ready() -> void:
 		view.z_index = 0
 		add_child(view)
 		views[id] = view
+	for id in session.rules.npcs:
+		var profile: Dictionary = session.rules.npcs[id]
+		var view := ActorView.new()
+		view.actor = preload("res://systems/character.gd").new(profile.skin,{"max":{"hp":1}})
+		var nameplate := Label.new()
+		nameplate.text = profile.name
+		nameplate.position = Vector2(-45,-67)
+		nameplate.add_theme_constant_override("outline_size",5)
+		view.add_child(nameplate)
+		resident_views[id] = view
+		add_child(view)
+	battle_view.combat = session.combat
+	battle_view.z_index = 4
+	add_child(battle_view)
 	add_child(camera)
 	add_child(hud)
 	setup_hud()
 	session.prepare_map = install_map
-	session.change_map(CITY)
-	place_party(session.point(doors["palace.south"].outside),Vector2.DOWN)
+	var spawn: Dictionary = session.rules.spawn
+	session.change_map(spawn.map)
+	for id in spawn.party:
+		session.party.actors[id].position = session.point(spawn.party[id])
+		session.party.actors[id].facing = Vector2.DOWN
+	update_views()
 	snap_camera()
 
 func setup_hud() -> void:
-	for item in [location,prompt,speech]:
+	for item in [location,prompt,objective,status,speech,journal]:
 		hud.add_child(item)
 		item.add_theme_font_size_override("font_size",19)
 		item.add_theme_constant_override("outline_size",6)
 		item.add_theme_color_override("font_outline_color",Color("#283631"))
-	location.position = Vector2(24,17)
+	location.position = Vector2(24,16)
+	objective.position = Vector2(24,50)
+	status.position = Vector2(24,84)
+	journal.position = Vector2(180,130)
+	journal.custom_minimum_size = Vector2(920,390)
+	journal.hide()
+	for label in [location,objective,status,speech,journal,prompt]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color(0.09,0.14,0.14,0.87)
+		box.content_margin_left = 12
+		box.content_margin_right = 12
+		box.content_margin_top = 3
+		box.content_margin_bottom = 3
+		label.add_theme_stylebox_override("normal",box)
 	prompt.position = Vector2(24,663)
 	speech.position = Vector2(160,550)
 	speech.size = Vector2(960,95)
@@ -103,6 +140,9 @@ func install_map(id: String) -> bool:
 		remove_child(active_map)
 		active_map.queue_free()
 	active_map = next
+	session.geometry = next
+	session.residents.routes.clear()
+	session.combat.skills.dash_resolver = next.resolve_move
 	session.party.movement_bounds = Rect2(Vector2.ZERO,next.extent)
 	session.party.resolve_movement = next.resolve_move
 	camera.limit_left = 0
@@ -164,6 +204,7 @@ func traverse(key: String) -> bool:
 		notify("此处暂未开放")
 		return false
 	changing = true
+	message_time = 0
 	await create_tween().tween_property(veil,"modulate:a",1.0,0.13).finished
 	var ok: bool = session.change_map(target)
 	await create_tween().tween_property(veil,"modulate:a",0.0,0.16).finished
@@ -176,7 +217,28 @@ func update_views() -> void:
 		view.visible = session.party.actors[id].present
 		view.position = session.party.actors[id].position
 		view.selected = id == session.party.controlled
+		view.resting = view.selected and session.posture == "sitting"
 		view.queue_redraw()
+
+	for id in resident_views:
+		var state: Dictionary = session.residents.states[id]
+		var view = resident_views[id]
+		view.visible = state.map == session.map_id
+		view.position = session.point(state.at)
+		view.actor.facing = session.point(state.face)
+		view.queue_redraw()
+	battle_view.queue_redraw()
+
+func resident_near() -> String:
+	var best := ""
+	var distance := 64.01
+	var pos: Vector2 = session.party.actors[session.party.controlled].position
+	for id in resident_views:
+		var view = resident_views[id]
+		if view.visible and pos.distance_to(view.position) < distance and active_map.resolve_move(pos,view.position,false).is_equal_approx(view.position):
+			best = id
+			distance = pos.distance_to(view.position)
+	return best
 
 func companion_near() -> String:
 	var party = session.party
@@ -196,11 +258,11 @@ func notify(value: String) -> void:
 	message_time = 3.5
 
 func _physics_process(delta: float) -> void:
-	if changing or guide.visible:
+	if changing or guide.visible or journal.visible:
 		return
 	var party = session.party
 	var actor = party.actors[party.controlled]
-	if party.input_enabled and not DialogueManager.is_active() and session.runner.active == "":
+	if party.input_enabled and not DialogueManager.is_active() and (session.runner.active == "" or session.combat.active) and session.posture == "":
 		var direction := Input.get_vector("ui_left","ui_right","ui_up","ui_down")
 		var wasd := Vector2(int(Input.is_physical_key_pressed(KEY_D))-int(Input.is_physical_key_pressed(KEY_A)),int(Input.is_physical_key_pressed(KEY_S))-int(Input.is_physical_key_pressed(KEY_W)))
 		direction = (direction + wasd).limit_length()
@@ -212,14 +274,25 @@ func _physics_process(delta: float) -> void:
 	update_camera()
 	var fixture = active_map.nearest(actor.position)
 	var npc := companion_near()
+	var resident := resident_near()
 	var hint := ""
-	if fixture:
+	if session.combat.active:
+		hint = "1 攻击　左键 瞄准　Tab 换手　Esc 撤回"
+	elif session.posture != "":
+		hint = "E  起身"
+	elif fixture:
+		var kind: String = session.rules.fixtures.get(fixture.caption,"")
 		hint = "E  " + fixture.caption
+		if kind != "": hint += " · " + session.rules.activities[kind].label
+	elif resident != "":
+		hint = "E  与%s交谈" % session.rules.npcs[resident].name
 	elif npc != "":
 		hint = "E  与%s交谈" % party.actors[npc].profile.name
 	message_time -= delta
-	location.text = "%s   %s" % [session.maps[session.map_id].name,active_map.room_at(actor.position)]
-	prompt.text = (message if message_time > 0 else hint) + "     方向键 移动    Tab 换人    R 轮椅    F5/F9 存读    M 城图    F1 测试"
+	location.text = "%s　%s   %s" % [session.stamp() + (" · 暂停" if session.clock_paused else ""),session.maps[session.map_id].name,active_map.room_at(actor.position)]
+	objective.text = session.objective()
+	status.text = "%s　HP %d　MP %s　SP %s" % [actor.profile.name,actor.pools.hp,pool_text(actor,"mp"),pool_text(actor,"sp")]
+	prompt.text = (message if message_time > 0 and not session.combat.active else hint) + "　　J 手帐　M 城图　Tab 换人　P 时钟　F5/F9 存读　F1 测试"
 	speech.visible = DialogueManager.is_active()
 	if speech.visible:
 		var current := DialogueManager.get_current_line()
@@ -227,21 +300,53 @@ func _physics_process(delta: float) -> void:
 		for i in DialogueManager.get_current_choices().size():
 			speech.text += "　%d %s" % [i+1,DialogueManager.get_current_choices()[i].text]
 
+func pool_text(actor, pool: String) -> String:
+	return "∞" if is_inf(actor.available(pool)) else str(int(actor.pools[pool]))
+
+func show_journal() -> void:
+	journal_ids = session.quests.keys()
+	journal_index = clampi(journal_index,0,maxi(0,journal_ids.size()-1))
+	var lines := PackedStringArray(["日常手帐　　　" + session.stamp(),"",session.objective(),""])
+	if journal_ids.is_empty(): lines.append("尚未接受委托")
+	for i in journal_ids.size():
+		var id: String = journal_ids[i]
+		var q: Dictionary = session.quests[id]
+		var spec: Dictionary = session.rules.quests[id]
+		var word: String = {"active":"进行中","completed":"已完成","cancelled":"已取消"}[q.status]
+		lines.append(("› " if i == journal_index else "  ") + spec.name + "　" + word)
+		if q.status == "active": lines.append("    " + spec.stages[int(q.stage)])
+	lines.append("\n↑↓ 选择　C 取消所选委托　J / Esc 返回")
+	lines.append("WASD / 方向键 移动　Shift 加速　E 交互　R 轮椅协助")
+	journal.text = "\n".join(lines)
+	journal.show()
+
 func interact() -> void:
+	if session.posture != "":
+		session.posture = ""
+		return
 	var target = active_map.nearest(session.party.actors[session.party.controlled].position)
 	if target:
 		if target.action == "door":
 			traverse(target.detail)
 		else:
-			notify(target.detail)
+			var kind: String = session.rules.fixtures.get(target.caption,"")
+			if kind != "":
+				if not session.dispatch("use",kind): session.runner.start("use_"+kind)
+				notify(session.rules.activities[kind].label)
+			else:
+				notify(target.detail)
+		return
+	var resident := resident_near()
+	if resident != "":
+		if not session.dispatch("talk",resident): session.runner.start(session.rules.npcs[resident].event)
 		return
 	var id := companion_near()
-	if id != "":
+	if id != "" and not session.dispatch("talk",id):
 		session.runner.start("world_talk_%s_%s" % [id,session.party.controlled])
 
 func save_world() -> bool:
 	var payload: Dictionary = session.save_progress()
-	payload.dialogue_flags = GameState.flags.duplicate(true)
+	payload.dialogue_flags = payload.world.dialogue_flags.duplicate(true)
 	return SaveManager.save_exploration(payload)
 
 func load_world() -> bool:
@@ -252,7 +357,8 @@ func load_world() -> bool:
 		return false
 	if not session.load_progress(data):
 		return false
-	GameState.restore_flags(data.get("dialogue_flags",{}))
+	if not data.world.has("dialogue_flags"):
+		GameState.restore_flags(data.get("dialogue_flags",{}))
 	update_views()
 	update_camera()
 	return true
@@ -261,7 +367,20 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if changing or not event is InputEventKey or not event.pressed or event.echo:
 		return
 	var party = session.party
-	if not DialogueManager.is_active() and event.keycode == KEY_M:
+	if journal.visible:
+		match event.keycode:
+			KEY_ESCAPE,KEY_J: journal.hide()
+			KEY_UP,KEY_DOWN:
+				journal_index += 1 if event.keycode == KEY_DOWN else -1
+				show_journal()
+			KEY_C:
+				if not journal_ids.is_empty(): session.update_quest(journal_ids[journal_index],"cancel")
+				show_journal()
+		return
+	if session.runner.active == "" and not guide.visible and event.keycode == KEY_J:
+		show_journal()
+		return
+	if session.runner.active == "" and event.keycode == KEY_M:
 		toggle_guide()
 		return
 	if guide.visible:
@@ -276,7 +395,17 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		elif event.keycode in [KEY_1,KEY_2,KEY_3]:
 			DialogueManager.choose_choice(event.keycode-KEY_1)
 		return
+	if session.combat.active and event.keycode >= KEY_1 and event.keycode <= KEY_9:
+		var actor = party.actors[session.combat.participant]
+		for enemy in session.combat.enemies:
+			var slot: int = event.keycode-KEY_1
+			if enemy.alive() and slot < actor.skills.size():
+				session.combat.cast(actor.skills[slot],enemy.position)
+				break
+		return
+	if session.runner.active != "" and not session.combat.active and event.keycode not in [KEY_F5,KEY_F9]: return
 	match event.keycode:
+		KEY_P: session.clock_paused = not session.clock_paused
 		KEY_F1: get_tree().change_scene_to_file("res://scenes/phase2.tscn")
 		KEY_F5: notify("已保存" if save_world() else "保存失败")
 		KEY_F9: notify("已读档" if load_world() else "没有可恢复的世界存档")
@@ -286,11 +415,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			var ids: Array = party.actors.keys()
 			for i in range(1,ids.size()+1):
 				var next: String = ids[(ids.find(party.controlled)+i)%ids.size()]
+				if session.combat.active and not session.switch_combatant(next): continue
 				if party.select("control",next):
+					session.posture = ""
 					party.select("camera",next)
 					party.select("view",next)
 					break
 		KEY_R:
+			if session.combat.active: return
 			if party.pusher != "":
 				party.release()
 				party.actors.nerisya.seated = false
@@ -316,3 +448,8 @@ func toggle_guide() -> void:
 	# Map artwork crops the approved survey at (36,60) with a 1358 x 910 viewBox.
 	var on_plan := Vector2(4,5) + point * (5.0/32.0)
 	pin.position = on_plan * guide.size / Vector2(1358,910) - pin.size/2
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and session.combat.active:
+		var actor = session.party.actors[session.combat.participant]
+		if not actor.skills.is_empty(): session.combat.cast(actor.skills[0],get_global_mouse_position())

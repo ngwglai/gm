@@ -6,6 +6,7 @@ on:
       - main
       - phase2/story-runtime
       - feature/world-map-v1
+      - feature/world-daily-v3
     paths:
       - "project.godot"
       - "export_presets.cfg"
@@ -77,6 +78,11 @@ jobs:
         timeout-minutes: 3
         shell: pwsh
         run: ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --path . res://tests/world_map.tscn"
+
+      - name: Verify daily gameplay
+        timeout-minutes: 3
+        shell: pwsh
+        run: ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --path . res://tests/daily.tscn"
 
       - name: Run P0 core tests
         timeout-minutes: 3

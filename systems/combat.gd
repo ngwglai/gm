@@ -9,6 +9,7 @@ var templates: Dictionary
 var active := false
 var participant := ""
 var allow_switch := false
+var switch_flag := ""
 var result := ""
 var ai_state := "idle"
 
@@ -25,6 +26,7 @@ func start(spec: Dictionary) -> bool:
 		return false
 	reset()
 	participant = spec.actor
+	switch_flag = spec.get("switch_flag","")
 	allow_switch = spec.get("allow_switch",false)
 	party.release()
 	var actor = party.actors[participant]

@@ -61,3 +61,47 @@ func nearest(point: Vector2):
 			best = item
 			distance = d
 	return best
+
+# Rasterize static footprints once per loaded map. Cardinal edges leave room
+# for feet on both sides, including walls narrower than a grid cell.
+const CELL := 16
+var navigation := AStarGrid2D.new()
+
+func prepare_navigation() -> void:
+	navigation.region = Rect2i(Vector2i.ZERO,Vector2i(extent / CELL))
+	navigation.cell_size = Vector2(CELL,CELL)
+	navigation.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+	navigation.update()
+	for wall in solids:
+		var lower := (wall.position - Vector2(9,23)) / CELL
+		var upper := (wall.end + Vector2(9,7)) / CELL
+		var first := Vector2i(lower.floor()) + Vector2i.ONE
+		var last := Vector2i(upper.ceil())
+		var area := Rect2i(first,last-first).intersection(navigation.region)
+		if area.has_area(): navigation.fill_solid_region(area,true)
+	navigation.fill_solid_region(Rect2i(0,0,1,navigation.region.size.y),true)
+	navigation.fill_solid_region(Rect2i(0,0,navigation.region.size.x,1),true)
+	navigation.fill_solid_region(Rect2i(0,navigation.region.end.y-1,navigation.region.size.x,1),true)
+
+func anchor(pos: Vector2) -> Vector2i:
+	var cell := Vector2i((pos/CELL).round())
+	var best := Vector2i(-1,-1)
+	var distance := INF
+	for x in range(cell.x-2,cell.x+3):
+		for y in range(cell.y-2,cell.y+3):
+			var id := Vector2i(x,y)
+			var p := Vector2(id*CELL)
+			if pos.distance_squared_to(p) >= distance or not navigation.is_in_boundsv(id) or navigation.is_point_solid(id): continue
+			if resolve_move(pos,p,false).distance_to(p)<0.001 and resolve_move(p,pos,false).distance_to(pos)<0.001:
+				distance = pos.distance_squared_to(p)
+				best = id
+	return best
+
+func route(origin: Vector2, goal: Vector2) -> PackedVector2Array:
+	if navigation.region.size == Vector2i.ZERO: prepare_navigation()
+	var start := anchor(origin)
+	var end := anchor(goal)
+	if start.x < 0 or end.x < 0: return PackedVector2Array()
+	var path := navigation.get_point_path(start,end)
+	if not path.is_empty(): path.append(goal)
+	return path

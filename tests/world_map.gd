@@ -85,6 +85,9 @@ func run() -> void:
 	add_child(world)
 	var party = world.session.party
 	var actor = party.actors.nerisya
+	check(world.session.map_id == "courtyard_interior","new daily starts at home")
+	world.session.change_map("city")
+	world.place_party(Vector2(4448,2352),Vector2.DOWN)
 	check(world.session.map_id == "city" and world.active_map.extent == Vector2(8640,5760),"launch continuous city")
 	check(world.doors.size()==4 and world.active_map.interactions.filter(func(i): return i.action=="door").size()==4,"four city doors")
 	await capture("city",Vector2(4448,2382))
