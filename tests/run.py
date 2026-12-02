@@ -10,6 +10,7 @@ SUITES = [
     ("Startup", ["--quit-after", "8"]),
     ("P0", ["res://tests/test_core.tscn"]),
     ("Phase 2", ["-s", "tests/phase2.gd"]),
+    ("World map", ["res://tests/world_map.tscn"]),
     ("Client input", ["res://tests/client_flow.tscn"]),
 ]
 

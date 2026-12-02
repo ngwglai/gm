@@ -8,6 +8,7 @@ var combat: RefCounted
 var dialogue_generation := 0
 var dialogue: Node
 var maps: Dictionary
+var prepare_map: Callable
 var map_id := "Test_EventRoom"
 var camera := Vector2(640,360)
 var flags := {}
@@ -39,6 +40,8 @@ func point(raw: Array) -> Vector2:
 func change_map(id: String) -> bool:
 	if not maps.has(id):
 		return false
+	if prepare_map.is_valid() and id != map_id and not prepare_map.call(id):
+		return false
 	map_id = id
 	entered_zones.clear()
 	objects.clear()
@@ -51,9 +54,9 @@ func snapshot() -> Dictionary:
 func restore(data: Dictionary) -> void:
 	combat.reset()
 	dialogue.cancel()
+	change_map(data.map)
 	party.restore(data.party)
 	flags = data.flags.duplicate(true)
-	change_map(data.map)
 	objects = data.objects.duplicate(true)
 	entered_zones = data.get("zones",{}).duplicate()
 	camera = point(data.camera)

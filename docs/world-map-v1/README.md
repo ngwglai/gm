@@ -29,11 +29,22 @@
 - 同一 Session 持有 Party、角色、Event Runner 与旗标。正式地图加入 Session 地图索引。存读沿用 save_progress/load_progress 和事件检查点机制，保留场景 ID、角色坐标与朝向、相机目标、推行关系。旧地图 ID 与旧存档走现有恢复路径。
 - 实施验收从实际步行、门口落点、墙角与家具碰撞开始，再覆盖轮椅双人通行、剧情镜头、室内外读档、五张 Test 地图与 P0 入口。Windows 构建和启动沿用仓库工作流。
 
-## 进度
-Phase 0 已提交审查。图上门洞、道路和落点为设计值。Phase 1 至 6 待实施；运行截图、地图专用测试和正式世界客户端随联调交付。
+## 工程与扩展
 
-Phase 0 设计已获确认，Windows CI 46829854813 通过。Phase 1 已加入正式世界启动入口、连续城市、四处外观与门口、Party 碰撞约束和跟随镜头。F1 通往原第二阶段菜单。
-Phase 2 已加入四合院独立场景，四翼经回廊互通，卧室床侧留空，生活房间配有可调查设施。
-Phase 3 行政宫殿的朝堂、行政西廊和生活东廊已接入正门。
-Phase 4 骑士团的训练场、装备区、宿舍和生活设施已接入城东道路。
-Phase 5 孤儿院生活翼、教育翼、庭院、菜园与医务室已接入郊道。
+正式启动场景为 `world/world.tscn`。独立场景保存在 `world/outdoor` 与 `world/buildings/<建筑>/interior.tscn`，可在 Godot 编辑器中逐件调整。地面用可重复纹理，建筑和家具用独立 Sprite2D；脚点参与同一套 Y 排序。房间范围通过节点的 room 与 area 元数据登记。地图像素尺寸由根节点 extent 定义。
+
+给家具附上 `world/components/fixture.gd`，配置 local_footprint 和 local_interaction。两者随节点平移、缩放。action 取 inspect 时 detail 给出调查内容，取 door 时 detail 引用唯一门 ID。新建筑在 `world/world_data.json` 登记出口与室内落点；WorldManager 用建筑 ID 解析独立场景路径。切换前在目标场景校核队形的脚部净空，失败则保留原图。
+
+正式世界沿用 Party.move，传入地图的扫掠碰撞解析器。室内外统一使用包围原胶囊的 18 × 30 px 脚部矩形，双人推行的扫掠高度为 52 px。Session 的地图准备回调用于普通进门、剧情 SceneChange 与检查点回滚。正式世界存档写入 exploration.json，测试台使用原 phase2.json，P0 继续使用原有槽位。
+
+## 分阶段记录
+
+|阶段|交付|提交 / CI|
+|---|---|---|
+|0|城市、四座建筑图纸与比例，经确认后进入实施|[cf7cfc1](https://github.com/ngwglai/gm/actions/runs/46829854813)|
+|1|连续室外、四处外观、入口、碰撞和镜头|[caa11b4](https://github.com/ngwglai/gm/actions/runs/46831518393)|
+|2|四合院与生活设施|[b882a61](https://github.com/ngwglai/gm/actions/runs/46831734706)|
+|3|宫殿朝堂、行政西廊、生活东廊|[92baf55](https://github.com/ngwglai/gm/actions/runs/46831796540)|
+|4|骑士团训练场、装备区与生活翼|[84c3c70](https://github.com/ngwglai/gm/actions/runs/46831803789)|
+|5|孤儿院生活教育区与活动庭院|[d94da1d](https://github.com/ngwglai/gm/actions/runs/46831811469)|
+|6|四门联调、房间连通搜索、存档、演出回滚、实机截图与客户端构建|[验收报告](TEST.md) · [分支 CI](https://github.com/ngwglai/gm/actions/workflows/windows-build.yml?query=branch%3Afeature%2Fworld-map-v1)|

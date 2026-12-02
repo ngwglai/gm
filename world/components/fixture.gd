@@ -1,9 +1,15 @@
 @tool
 extends Sprite2D
 
-## Collision coordinates are relative to the map, in world pixels.
-@export var footprint := Rect2()
+## Keep the collision and use point attached to the artwork in the editor.
+@export var local_footprint := Rect2()
 @export var caption := ""
 @export var action := ""
 @export var detail := ""
-@export var interaction_point := Vector2.ZERO
+@export var local_interaction := Vector2.ZERO
+
+var footprint: Rect2:
+	get: return transform * local_footprint
+
+var interaction_point: Vector2:
+	get: return transform * local_interaction

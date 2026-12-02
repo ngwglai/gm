@@ -73,6 +73,11 @@ jobs:
           ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --path . -s tests/phase2.gd"
           ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --path . res://tests/client_flow.tscn"
 
+      - name: Verify world maps and travel
+        timeout-minutes: 3
+        shell: pwsh
+        run: ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --path . res://tests/world_map.tscn"
+
       - name: Run P0 core tests
         timeout-minutes: 3
         shell: pwsh

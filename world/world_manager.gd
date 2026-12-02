@@ -14,11 +14,14 @@ var location := Label.new()
 var prompt := Label.new()
 var speech := Label.new()
 var veil := ColorRect.new()
+var guide := TextureRect.new()
+var pin := ColorRect.new()
 var changing := false
 var message := ""
 var message_time := 0.0
 
 func _ready() -> void:
+	y_sort_enabled = true
 	session = Session.new(DialogueManager)
 	doors = JSON.parse_string(FileAccess.get_file_as_string("res://world/world_data.json")).doors
 	session.maps[CITY] = {"name":"王都","zones":[{"at":[4448,2580],"radius":75,"once":"visited_square","event":"world_square"}]}
@@ -28,16 +31,26 @@ func _ready() -> void:
 		if ResourceLoader.exists(path):
 			scenes[door.scene] = path
 			session.maps[door.scene] = {"name":door.name}
+	for speaker in session.party.actors:
+		for listener in session.party.actors:
+			if listener == speaker:
+				continue
+			session.runner.catalog["world_talk_%s_%s" % [speaker,listener]] = [
+				{"op":"CharacterSwitch","channel":"view","actor":speaker},
+				{"op":"Dialogue","actor":speaker,"id":"world_"+speaker},
+				{"op":"CharacterSwitch","channel":"view","actor":listener},
+				{"op":"Camera","actor":listener}]
 	for id in session.party.actors:
 		var view := ActorView.new()
 		view.actor = session.party.actors[id]
-		view.z_index = 3
+		view.z_index = 0
 		add_child(view)
 		views[id] = view
 	add_child(camera)
 	add_child(hud)
 	setup_hud()
-	install_map(CITY)
+	session.prepare_map = install_map
+	session.change_map(CITY)
 	place_party(session.point(doors["palace.south"].outside),Vector2.DOWN)
 	snap_camera()
 
@@ -52,6 +65,14 @@ func setup_hud() -> void:
 	speech.position = Vector2(160,550)
 	speech.size = Vector2(960,95)
 	speech.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hud.add_child(guide)
+	guide.texture = preload("res://world/art/city_guide.png")
+	guide.position = Vector2(187,49)
+	guide.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	guide.hide()
+	guide.add_child(pin)
+	pin.size = Vector2(9,9)
+	pin.color = Color("#ac2944")
 	hud.add_child(veil)
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	veil.color = Color("#25332e")
@@ -66,32 +87,55 @@ func install_map(id: String) -> bool:
 		return false
 	var next = resource.instantiate()
 	add_child(next)
+	var entry := Vector2.ZERO
+	var face := Vector2.DOWN
+	for door in doors.values():
+		if id == door.scene or (id == CITY and session.map_id == door.scene):
+			var entering: bool = id != CITY
+			entry = session.point(door.inside if entering else door.outside)
+			face = session.point(door.enter_facing if entering else door.exit_facing)
+			for position_at_door in formation(entry).values():
+				if not next.can_stand(position_at_door):
+					next.free()
+					return false
+			break
 	if active_map:
 		remove_child(active_map)
 		active_map.queue_free()
 	active_map = next
-	session.change_map(id)
 	session.party.movement_bounds = Rect2(Vector2.ZERO,next.extent)
 	session.party.resolve_movement = next.resolve_move
 	camera.limit_left = 0
 	camera.limit_top = 0
 	camera.limit_right = int(next.extent.x)
 	camera.limit_bottom = int(next.extent.y)
+	if entry != Vector2.ZERO:
+		place_party(entry,face)
+		snap_camera()
 	return true
 
-func place_party(point: Vector2, face: Vector2) -> void:
+func formation(point: Vector2) -> Dictionary:
 	var party = session.party
-	var lead: String = party.pusher if party.pusher != "" else party.controlled
-	var index := 0
+	var spots := {}
+	spots[party.controlled] = point
+	if party.pusher != "":
+		var helper := point
+		if party.controlled == party.passenger:
+			helper.y -= 22
+		elif party.controlled != party.pusher:
+			helper.x -= 34
+		spots[party.pusher] = helper
+		spots[party.passenger] = helper + Vector2(0,22)
 	for id in party.actors:
-		var actor = party.actors[id]
-		if id == lead:
-			actor.position = point
-		elif id == party.passenger:
-			actor.position = point + Vector2(0,22)
-		else:
-			actor.position = point + Vector2(-34 if index == 0 else 34,0)
-			index += 1
+		if not spots.has(id):
+			spots[id] = point + Vector2(-34 if spots.size() == 1 else 34,0)
+	return spots
+
+func place_party(point: Vector2, face: Vector2) -> void:
+	var spots := formation(point)
+	for id in spots:
+		var actor = session.party.actors[id]
+		actor.position = spots[id]
 		actor.facing = face
 	update_views()
 
@@ -121,10 +165,7 @@ func traverse(key: String) -> bool:
 		return false
 	changing = true
 	await create_tween().tween_property(veil,"modulate:a",1.0,0.13).finished
-	var ok := install_map(target)
-	if ok:
-		place_party(session.point(door.inside if entering else door.outside),session.point(door.enter_facing if entering else door.exit_facing))
-		snap_camera()
+	var ok: bool = session.change_map(target)
 	await create_tween().tween_property(veil,"modulate:a",0.0,0.16).finished
 	changing = false
 	return ok
@@ -155,7 +196,7 @@ func notify(value: String) -> void:
 	message_time = 3.5
 
 func _physics_process(delta: float) -> void:
-	if changing:
+	if changing or guide.visible:
 		return
 	var party = session.party
 	var actor = party.actors[party.controlled]
@@ -178,7 +219,7 @@ func _physics_process(delta: float) -> void:
 		hint = "E  与%s交谈" % party.actors[npc].profile.name
 	message_time -= delta
 	location.text = "%s   %s" % [session.maps[session.map_id].name,active_map.room_at(actor.position)]
-	prompt.text = (message if message_time > 0 else hint) + "     方向键 移动    Tab 换人    R 轮椅    F5/F9 存读    F1 测试"
+	prompt.text = (message if message_time > 0 else hint) + "     方向键 移动    Tab 换人    R 轮椅    F5/F9 存读    M 城图    F1 测试"
 	speech.visible = DialogueManager.is_active()
 	if speech.visible:
 		var current := DialogueManager.get_current_line()
@@ -196,18 +237,22 @@ func interact() -> void:
 		return
 	var id := companion_near()
 	if id != "":
-		session.runner.catalog["world_talk_"+id] = [{"op":"Dialogue","actor":id,"id":"world_"+id},{"op":"Camera","actor":session.party.controlled}]
-		session.runner.start("world_talk_"+id)
+		session.runner.start("world_talk_%s_%s" % [id,session.party.controlled])
 
 func save_world() -> bool:
-	return SaveManager.save_exploration(session.save_progress())
+	var payload: Dictionary = session.save_progress()
+	payload.dialogue_flags = GameState.flags.duplicate(true)
+	return SaveManager.save_exploration(payload)
 
 func load_world() -> bool:
 	var data := SaveManager.load_exploration()
 	if not session.valid_world(data.get("world")) or not scenes.has(data.world.map):
 		return false
-	if not install_map(data.world.map) or not session.load_progress(data):
+	if not data.get("dialogue_flags",{}) is Dictionary or (data.get("event","") != "" and not session.runner.catalog.has(data.event)):
 		return false
+	if not session.load_progress(data):
+		return false
+	GameState.restore_flags(data.get("dialogue_flags",{}))
 	update_views()
 	update_camera()
 	return true
@@ -216,6 +261,15 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if changing or not event is InputEventKey or not event.pressed or event.echo:
 		return
 	var party = session.party
+	if not DialogueManager.is_active() and event.keycode == KEY_M:
+		toggle_guide()
+		return
+	if guide.visible:
+		if event.keycode == KEY_ESCAPE: guide.hide()
+		return
+	if session.runner.active != "" and event.keycode == KEY_ESCAPE:
+		session.runner.cancel()
+		return
 	if DialogueManager.is_active():
 		if event.keycode in [KEY_SPACE,KEY_ENTER,KEY_E]:
 			DialogueManager.advance()
@@ -249,3 +303,16 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				else:
 					party.actors.nerisya.seated = was_seated
 					notify("请让丽薇雅靠近奈莉茜，在开阔处协助上椅。")
+
+func toggle_guide() -> void:
+	guide.visible = not guide.visible
+	if not guide.visible:
+		return
+	var point: Vector2 = session.party.actors[session.party.controlled].position
+	for door in doors.values():
+		if session.map_id == door.scene:
+			point = session.point(door.outside)
+			break
+	# Map artwork crops the approved survey at (36,60) with a 1358 x 910 viewBox.
+	var on_plan := Vector2(4,5) + point * (5.0/32.0)
+	pin.position = on_plan * guide.size / Vector2(1358,910) - pin.size/2
