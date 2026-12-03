@@ -20,12 +20,12 @@
 
 本地运行 `python tests/run.py` 完成导入、启动、P0、Phase 2、地图、日常、E2、跨进程恢复和原有客户端输入。Phase 2 通过 72 项，地图通过 76 项并到达 61 处室内区域，日常通过 63 项。原地图测试改为明确实例化原正式世界，使其在增加标题入口后继续覆盖相同的地图和用例。
 
-Windows 原生 CI 的 [本次运行记录](https://github.com/ngwglai/gm/actions/runs/47026520697) 显示导入、启动、Phase 2、世界地图、日常、P0、两条 E2 路线、Windows 导出与客户端启动全部成功。两条 E2 路线各通过 92 项断言。CI 另外生成了 [战斗版 Windows x64 便携 ZIP](https://github.com/ngwglai/gm/actions/runs/47026520697/artifacts/15682031630)；后续工作流也会从 ZIP 解压并启动其中的 EXE，验证交付包本身。
+Windows 原生 CI 的 [本次运行记录](https://github.com/ngwglai/gm/actions/runs/47026893944) 显示导入、启动、Phase 2、世界地图、日常、P0、两条 E2 路线、Windows 导出、客户端启动和便携包复验全部成功。两条 E2 路线各通过 92 项断言。CI 从 ZIP 解压并启动其中的 EXE，确认交付包本身可以正常运行；[战斗版 Windows x64 便携 ZIP](https://github.com/ngwglai/gm/actions/runs/47026893944/artifacts/15681936110) 可直接获取。
 
 - [旧版完整回归日志（街口战斗前）](test-results.txt)
 - [旧版便携包实跑日志（街口战斗前）](pack-results.txt)
-- [Windows 构建和原生启动记录](https://github.com/ngwglai/gm/actions/runs/47026520697)
-- [战斗版 Windows x64 便携包](https://github.com/ngwglai/gm/actions/runs/47026520697/artifacts/15682031630)
+- [Windows 构建和原生启动记录](https://github.com/ngwglai/gm/actions/runs/47026893944)
+- [战斗版 Windows x64 便携包](https://github.com/ngwglai/gm/actions/runs/47026893944/artifacts/15681936110)
 
 ## 文件校验
 
