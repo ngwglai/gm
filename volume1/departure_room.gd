@@ -10,7 +10,7 @@ const SHELF := preload("res://world/art/bookcase.svg")
 const WASH := preload("res://world/art/wash.svg")
 const LAMP := preload("res://world/art/lantern.svg")
 const FLOWERS := preload("res://world/art/flowers.svg")
-const SPRITES := {"ailin":preload("res://volume1/art/ailin.svg"),"linen":preload("res://volume1/art/linen.svg"),"cook":preload("res://volume1/art/cook.svg"),"marco":preload("res://volume1/art/marco.svg")}
+const SPRITES := {"merchant":preload("res://volume1/art/merchant.png"),"roland":preload("res://volume1/art/roland.svg"),"visitor":preload("res://volume1/art/visitor.svg"),"ailin":preload("res://volume1/art/ailin.svg"),"linen":preload("res://volume1/art/linen.svg"),"cook":preload("res://volume1/art/cook.svg"),"marco":preload("res://volume1/art/marco.svg")}
 
 static func draw_room(c: Node2D, palace: bool) -> void:
 	c.draw_rect(Rect2(0,0,1536,720),Color("#3d5056") if palace else Color("#4e3d3e"))

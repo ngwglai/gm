@@ -106,6 +106,10 @@ jobs:
         shell: pwsh
         run: ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --fixed-fps 120 --path . res://tests/visit.tscn"
 
+      - name: Play E5 and reload aftermath checkpoints
+        shell: pwsh
+        run: ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --fixed-fps 120 --path . res://tests/aftermath.tscn"
+
       - name: Export Windows client
         shell: pwsh
         run: |
@@ -119,21 +123,21 @@ jobs:
           $p = Start-Process .\build\GM.exe -ArgumentList "--headless --quit-after 12" -PassThru -Wait
           if ($p.ExitCode -ne 0) { throw "Exported client failed to start" }
 
-      - name: Package E4 portable client
+      - name: Package E5 portable client
         shell: pwsh
         run: |
-          Copy-Item build/GM.exe build/GM-E4.exe
-          Compress-Archive -LiteralPath build/GM-E4.exe -DestinationPath build/GM-E4-Windows-x64.zip -CompressionLevel Optimal -Force
-          if (-not (Test-Path "build\GM-E4-Windows-x64.zip")) { throw "Portable E4 package was not created" }
+          Copy-Item build/GM.exe build/GM-E5.exe
+          Compress-Archive -LiteralPath build/GM-E5.exe -DestinationPath build/GM-E5-Windows-x64.zip -CompressionLevel Optimal -Force
+          if (-not (Test-Path "build\GM-E5-Windows-x64.zip")) { throw "Portable E5 package was not created" }
 
-      - name: Verify packaged E4 portable client
+      - name: Verify packaged E5 portable client
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path build/portable-check | Out-Null
-          Expand-Archive -LiteralPath build/GM-E4-Windows-x64.zip -DestinationPath build/portable-check -Force
-          if (-not (Test-Path "build\portable-check\GM-E4.exe")) { throw "Portable E4 executable is missing from ZIP" }
-          $p = Start-Process .\build\portable-check\GM-E4.exe -ArgumentList "--headless --quit-after 12" -PassThru -Wait
-          if ($p.ExitCode -ne 0) { throw "Packaged E4 client failed to start" }
+          Expand-Archive -LiteralPath build/GM-E5-Windows-x64.zip -DestinationPath build/portable-check -Force
+          if (-not (Test-Path "build\portable-check\GM-E5.exe")) { throw "Portable E5 executable is missing from ZIP" }
+          $p = Start-Process .\build\portable-check\GM-E5.exe -ArgumentList "--headless --quit-after 12" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Packaged E5 client failed to start" }
 
       - name: Upload Windows client
         uses: actions/upload-artifact@v4
@@ -143,10 +147,10 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Upload E4 portable package
+      - name: Upload E5 portable package
         uses: actions/upload-artifact@v4
         with:
-          name: GM-E4-Windows-x64
-          path: build/GM-E4-Windows-x64.zip
+          name: GM-E5-Windows-x64
+          path: build/GM-E5-Windows-x64.zip
           if-no-files-found: error
           retention-days: 7
