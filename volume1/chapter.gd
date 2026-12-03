@@ -566,9 +566,10 @@ func _draw() -> void:
 		for id in ids: draw_person(id)
 	else:
 		prop(MERCHANT,Grounds.STALL-Vector2(0,15 if stage >= 7 else 0),80)
-		if mode == "block":
+		if runner.active == "ambush" and not clues.get("street_fight_won",false) and not combat.active:
 			var block_at := encounter_enemy_position
-			block_at = block_at.lerp(block_at+Vector2(-65,-15),1-progress)
+			if mode == "block":
+				block_at = block_at.lerp(block_at+Vector2(-65,-15),1-progress)
 			prop(STRANGER,block_at,89)
 		draw_person(party.controlled)
 		if mode == "battle" and combat != null:
