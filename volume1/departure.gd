@@ -56,7 +56,8 @@ static func affiliation(id: String, stage: int) -> String:
 
 static func residents(stage: int, map: String, walker: Vector2) -> Dictionary:
 	var result := {}
-	if map == "manor" and stage >= 13: result.marco = Vector2(980,398)
+	if map == "manor":
+		result.marco = Vector2(1210,350) if stage == FIRST else Vector2(980,398)
 	if map == "quarters":
 		result.livia = Vector2(490,425) if stage == 17 else Vector2(790,415)
 		result.nerisya = Vector2(915,406)
@@ -69,7 +70,8 @@ static func residents(stage: int, map: String, walker: Vector2) -> Dictionary:
 		positions = [Vector2(x-86,365),Vector2(x-35,418),Vector2(x+65,380)]
 	elif stage >= 17 and map == "quarters":
 		positions = [Vector2(592,448),Vector2(533,493),Vector2(666,474)]
-		if stage >= 19: positions = [Vector2(1040,461),Vector2(1114,410),Vector2(1185,459)]
+		if stage == 18: positions = [Vector2(865,460),Vector2(747,490),Vector2(985,466)]
+		if affiliation("ailin",stage) == "quarters": positions = [Vector2(1040,461),Vector2(1114,410),Vector2(1185,459)]
 	for i in positions.size(): result[MAIDS[i]] = positions[i]
 	return result
 

@@ -31,7 +31,7 @@ def main():
 
 def run_suites(godot, fixtures):
     for name, command in SUITES:
-        if name in ("E2 journey", "E2 fresh process"):
+        if name in ("E2 journey", "E2 fresh process", "E3 departure and checkpoint reloads"):
             command = list(command)
             if "--" not in command:
                 command.append("--")

@@ -6,7 +6,11 @@ func event_at(x: float,y: float,id: String) -> void:
 	await ticks(3)
 	check(game.runner.active == id,"started "+id)
 	if id in ["rebuke","recognize","welcome"]: await capture(id)
-	await speech()
+	for tick in 240:
+		if game.runner.active == "": break
+		if game.speaking: press(KEY_E)
+		await ticks(1)
+	check(game.runner.active == "", "finished "+id)
 	var checkpoint: Dictionary = game.snapshot()
 	spawn()
 	button("继续上次旅程")
@@ -19,19 +23,25 @@ func population(map: String, expected: Array) -> void:
 
 func run() -> void:
 	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--fixtures="): fixture_dir = arg.trim_prefix("--fixtures=")
 		if arg.begins_with("--captures="): captures = arg.trim_prefix("--captures=")
 	SaveManager.set_storage_directory_override("user://e3_test_"+str(OS.get_process_id()))
 	spawn()
 	game.choose("departure")
 	check(game.stage == 0,"E3 locked before E2 completion")
-	# The existing E2 journey exercises this same original-format end save on disk.
-	game.stage = 11
-	game.clues.street_fight_won = true
-	game.save_game()
+	if fixture_dir.is_empty():
+		# Standalone CI/visual runs can start with the original E2 save shape.
+		game.stage = 11
+		game.clues.street_fight_won = true
+		game.save_game()
+	else:
+		# Continue the real on-disk completion save from the E2 journey process.
+		SaveManager.set_storage_directory_override(fixture_dir.path_join("11"))
 	spawn()
 	button("继续上次旅程")
 	button("下一章 · 艾琳出走")
 	check(game.stage == 12 and game.map_id == "manor","legacy E2 save enters manor")
+	population("manor",["marco","ailin","linen","cook"])
 	for id in game.Departure.MAIDS:
 		check(game.Departure.affiliation(id,game.stage) == "manor","initial household "+id)
 	await event_at(670,447,"laundry")
