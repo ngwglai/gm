@@ -2,6 +2,7 @@ extends Node
 const Chapter = preload("res://volume1/chapter.tscn")
 var game
 var captures := ""
+var filmed := {}
 var failures := 0
 var checks := 0
 var alternate := false
@@ -81,7 +82,10 @@ func speech() -> void:
 	for i in 1200:
 		if game.runner.active == "": return
 		if game.speaking:
-			await ticks(60 if captures != "" else 2)
+			if captures != "" and game.runner.active in ["return","ambush"] and not filmed.has(game.runner.active):
+				filmed[game.runner.active] = true
+				await capture("dialogue-"+game.runner.active)
+			await ticks(clampi(game.ui.words.text.length()*5,95,220) if captures != "" else 2)
 			press(KEY_E)
 		await ticks(1)
 	check(false,"dialogue concluded")
@@ -154,6 +158,7 @@ func run() -> void:
 	await speech()
 	press(KEY_E)
 	await ticks(17)
+	await capture("magic")
 	press(KEY_F5)
 	check(int(SaveManager.load_volume1().stage)==2,"casting saves pre-handoff boundary")
 	if captures == "":
