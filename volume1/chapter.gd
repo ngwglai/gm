@@ -7,8 +7,12 @@ const DOG := preload("res://volume1/art/dog.png")
 const MERCHANT := preload("res://volume1/art/merchant.png")
 const STRANGER := preload("res://volume1/art/stranger.png")
 const Runner = preload("res://systems/event_runner.gd")
+const Combat = preload("res://systems/combat.gd")
 var ui := preload("res://volume1/interface.gd").new()
 var party := preload("res://systems/party.gd").new()
+var combat: RefCounted
+var battle_bounds := Rect2()
+var encounter_enemy_position := Vector2.ZERO
 var runner := Runner.new(self,Story.events())
 var camera := Camera2D.new()
 var sound := AudioStreamPlayer.new()
@@ -46,8 +50,15 @@ func _ready() -> void:
 	reset_chapter()
 	title()
 
+func read_phase2_catalog(id: String) -> Dictionary:
+	var value: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/phase2/%s.json" % id))
+	return value if value is Dictionary else {}
+
 func reset_chapter() -> void:
 	party = preload("res://systems/party.gd").new()
+	combat = Combat.new(party,read_phase2_catalog("skills"),read_phase2_catalog("enemies"))
+	battle_bounds = Rect2()
+	encounter_enemy_position = Vector2.ZERO
 	party.actors.livia.present = false
 	party.actors.nerisya.position = Vector2(520,465)
 	party.actors.noa.position = Vector2(1030,526)
@@ -130,6 +141,10 @@ func snapshot() -> Dictionary:
 
 func restore(s: Dictionary) -> void:
 	clear_motion()
+	if combat != null:
+		combat.reset()
+	battle_bounds = Rect2()
+	encounter_enemy_position = Vector2.ZERO
 	stage = int(s.stage)
 	map_id = s.map
 	clues = s.clues.duplicate(true)
@@ -240,9 +255,35 @@ func save_clue(id: String) -> void:
 	if id in ["wall","thread"]:
 		last_saved = SaveManager.save_volume1(snapshot())
 
+func nearest_enemy() -> Variant:
+	if combat == null:
+		return null
+	var closest: Variant = null
+	var distance := INF
+	for enemy in combat.enemies:
+		if not enemy.alive():
+			continue
+		var candidate: float = actor.position.distance_to(enemy.position)
+		if candidate < distance:
+			distance = candidate
+			closest = enemy
+	return closest
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo: return
 	if screen != "play": return
+	if combat.active:
+		var skill := ""
+		match event.keycode:
+			KEY_1: skill = "strike"
+			KEY_2: skill = "rush"
+			KEY_3: skill = "sweep"
+		if skill != "":
+			var enemy = nearest_enemy()
+			if enemy != null and combat.cast(skill,enemy.position):
+				chime(1.2 if skill == "rush" else 1.45)
+			get_viewport().set_input_as_handled()
+			return
 	match event.keycode:
 		KEY_ESCAPE:
 			save_game()
@@ -275,10 +316,12 @@ func walk(delta: float) -> void:
 		if stage >= 10: clear = clear and next.distance_to(Grounds.DOG) >= 27
 	else:
 		clear = clear and next.distance_to(Grounds.STALL) >= 22
+	if combat.active:
+		clear = clear and battle_bounds.has_point(next)
 	if clear:
 		actor.position = next
 	else: velocity = Vector2.ZERO
-	if stage == 6 and map_id == "street" and actor.position.distance_to(Grounds.STALL) > 105:
+	if stage == 6 and map_id == "street" and not combat.active and runner.active == "" and actor.position.distance_to(Grounds.STALL) > 105:
 		runner.start("ambush")
 
 # Walk back along the open path while Noa is busy. The same position persists off camera.
@@ -296,7 +339,13 @@ func _physics_process(delta: float) -> void:
 	clock += delta
 	if screen == "play":
 		notice_time -= delta
-		if runner.active != "": runner.tick(delta)
+		if combat.active:
+			party.tick(delta)
+			if party.input_enabled:
+				walk(delta)
+			combat.tick(delta)
+		if runner.active != "":
+			runner.tick(delta)
 		elif party.input_enabled:
 			walk(delta)
 			return_to_arcade(delta)
@@ -305,6 +354,18 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 func refresh() -> void:
+	if combat.active:
+		var enemy = nearest_enemy()
+		var enemy_hp := 0
+		var enemy_max := 0
+		if enemy != null:
+			enemy_hp = int(enemy.pools.hp)
+			enemy_max = int(enemy.profile.max.hp)
+		ui.banner.text = "街口　 /　 遭遇战"
+		ui.objective.text = "击退袭击者，保护修理材料"
+		ui.caption.text = "诺娅 HP %d/%d　　袭击者 HP %d/%d" % [int(actor.pools.hp),int(actor.profile.max.hp),enemy_hp,enemy_max]
+		ui.hint.text = "WASD 移动　　1 近身打击　　2 突进　　3 回旋击"
+		return
 	ui.banner.text = "%s　 /　 %s%s" % ["宫苑小院" if map_id == "court" else "街口",Story.NAMES[party.controlled],"　✧ 强化中" if party.controlled == "noa" and empowered() else ""]
 	ui.objective.text = Story.GOALS[stage]
 	var cargo := ""
@@ -346,6 +407,54 @@ func command(c: Dictionary, state: Dictionary, delta: float) -> int:
 		_: return Runner.FAILED
 	return Runner.DONE
 
+func start_street_battle(start_position: Vector2) -> bool:
+	for skill in ["strike","rush","sweep"]:
+		if not combat.skills.unlock(party.actors.noa,skill):
+			return false
+	var left := maxf(813.0,start_position.x-260.0)
+	var right := minf(1460.0,start_position.x+260.0)
+	battle_bounds = Rect2(left,345.0,maxf(80.0,right-left),100.0)
+	var enemy_x := maxf(left+70.0,start_position.x-150.0)
+	encounter_enemy_position = Vector2(enemy_x,clampf(start_position.y,360.0,430.0))
+	var spec := {
+		"actor":"noa",
+		"enemy":"street_ruffian",
+		"start":[start_position.x,start_position.y],
+		"spawns":[[encounter_enemy_position.x,encounter_enemy_position.y]],
+		"allow_switch":false
+	}
+	if not combat.start(spec):
+		return false
+	set_control(true)
+	return true
+
+func street_battle(state: Dictionary) -> int:
+	if not state.has("battle_initialized"):
+		state.battle_initialized = true
+		state.battle_start = actor.position
+		if not start_street_battle(state.battle_start):
+			return Runner.FAILED
+		notify("保护好风筝和修理材料！")
+		return Runner.PENDING
+	if combat.active:
+		return Runner.PENDING
+	if combat.result == "defeat":
+		actor.recover("hp",actor.profile.max.hp)
+		actor.cooldowns.clear()
+		actor.position = state.battle_start
+		if not start_street_battle(state.battle_start):
+			return Runner.FAILED
+		notify("诺娅稳住了脚步，再次迎上袭击者。")
+		return Runner.PENDING
+	if combat.result == "victory":
+		clues.street_fight_won = true
+		set_control(false)
+		mode = ""
+		velocity = Vector2.ZERO
+		chime(1.55)
+		return Runner.DONE
+	return Runner.FAILED
+
 func activity(id: String,state: Dictionary,delta: float) -> int:
 	if not state.has("start"):
 		state.start = actor.position
@@ -355,7 +464,10 @@ func activity(id: String,state: Dictionary,delta: float) -> int:
 		advance = false
 		if id == "block":
 			actor.facing = Vector2.LEFT
+			encounter_enemy_position = Vector2(maxf(813.0,actor.position.x-150.0),actor.position.y)
 		if id in ["ascend","vault","cast"]: chime(1.0)
+	if id == "battle":
+		return street_battle(state)
 	var step := delta
 	match id:
 		"ascend","vault":
@@ -454,12 +566,23 @@ func _draw() -> void:
 		for id in ids: draw_person(id)
 	else:
 		prop(MERCHANT,Grounds.STALL-Vector2(0,15 if stage >= 7 else 0),80)
-		if runner.active == "ambush" or stage == 7:
-			var block_at := Vector2(790,391)
-			if mode == "block":
-				block_at = block_at.lerp(block_at+Vector2(-65,-15),1-progress)
+		if mode == "block":
+			var block_at := encounter_enemy_position
+			block_at = block_at.lerp(block_at+Vector2(-65,-15),1-progress)
 			prop(STRANGER,block_at,89)
 		draw_person(party.controlled)
+		if mode == "battle" and combat != null:
+			for enemy in combat.enemies:
+				if not enemy.alive():
+					continue
+				prop(STRANGER,enemy.position,89)
+				var ratio := clampf(enemy.pools.hp/float(enemy.profile.max.hp),0,1)
+				draw_rect(Rect2(enemy.position+Vector2(-31,-105),Vector2(62,6)),Color("#382727"))
+				draw_rect(Rect2(enemy.position+Vector2(-31,-105),Vector2(62*ratio,6)),Color("#f4ad78"))
+			for bolt in combat.skills.bolts:
+				draw_line(bolt.p-bolt.dir*15,bolt.p,Color("#fef4ac"),4)
+			if actor.animation == "strike":
+				draw_line(actor.position,actor.position+actor.facing*76,Color("#f7d48c"),5,true)
 	if screen == "play" and not speaking and mode == "":
 		var marks := points()
 		for id in marks:
