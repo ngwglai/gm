@@ -1,0 +1,406 @@
+extends Node2D
+
+const Grounds = preload("res://volume1/grounds.gd")
+const Story = preload("res://volume1/story.gd")
+const Art = preload("res://scripts/characters/character_art.gd")
+const DOG := preload("res://volume1/art/dog.png")
+const MERCHANT := preload("res://volume1/art/merchant.png")
+const STRANGER := preload("res://volume1/art/stranger.png")
+const Runner = preload("res://systems/event_runner.gd")
+var ui := preload("res://volume1/interface.gd").new()
+var party := preload("res://systems/party.gd").new()
+var runner := Runner.new(self,Story.events())
+var camera := Camera2D.new()
+var sound := AudioStreamPlayer.new()
+var map_id := "court"
+var stage := 0
+var clues := {}
+var screen := "title"
+var mode := ""
+var clock := 0.0
+var velocity := Vector2.ZERO
+var focus := Vector2.ZERO
+var camera_override := false
+var progress := 0.0
+var plucked := false
+var advance := false
+var speaking := false
+var notice := ""
+var notice_time := 0.0
+var target := ""
+var last_saved := true
+var after_pause := ""
+var actor:
+	get: return party.actors[party.controlled]
+
+func _ready() -> void:
+	add_child(camera)
+	camera.zoom = Vector2.ONE * 1.13
+	camera.limit_left = 0
+	camera.limit_top = 0
+	camera.limit_right = 1536
+	camera.limit_bottom = 720
+	add_child(ui)
+	add_child(sound)
+	ui.chosen.connect(choose)
+	runner.finished.connect(finished)
+	reset_chapter()
+	title()
+
+func reset_chapter() -> void:
+	party = preload("res://systems/party.gd").new()
+	party.actors.livia.present = false
+	party.actors.nerisya.position = Vector2(520,465)
+	party.actors.noa.position = Vector2(1030,526)
+	party.actors.noa.facing = Vector2.UP
+	map_id = "court"
+	stage = 0
+	clues = {}
+	clear_motion()
+
+func clear_motion() -> void:
+	mode = ""
+	speaking = false
+	advance = false
+	plucked = false
+	progress = 0
+	camera_override = false
+	velocity = Vector2.ZERO
+	ui.dialog_box.hide()
+
+func title() -> void:
+	screen = "title"
+	var choices := {}
+	if not SaveManager.load_volume1().is_empty(): choices["continue"] = "继续上次旅程"
+	choices["new"] = "从卷首开始"
+	choices["world"] = "进入既有王都世界"
+	ui.menu("阿尔维恩王国　 /　 第一卷", "挂在树上的风筝","宫苑里起风了。诺娅还握着线轴，却怎么也收不回最后一截线。",choices)
+	camera.position = Vector2(920,360)
+
+func choose(id: String) -> void:
+	match id:
+		"world": get_tree().change_scene_to_file("res://world/world.tscn")
+		"new":
+			screen = "intro"
+			ui.menu("第一卷　 /　 E2","宫苑的午后","罗兰正在追查腐败。宫墙之内，诺娅踮起脚，又往树冠里看了一眼。",{"start":"走进小院","title":"返回标题"})
+		"start":
+			reset_chapter()
+			play()
+			save_game()
+		"continue":
+			restore(SaveManager.load_volume1())
+			if stage == 11: completion()
+			else: play()
+		"resume": play()
+		"review": play()
+		"title":
+			if screen == "pause": save_game()
+			title()
+
+func play() -> void:
+	screen = "play"
+	ui.play()
+	camera.position = actor.position
+	refresh()
+
+func completion() -> void:
+	screen = "complete"
+	ui.menu("第一卷　 /　 章节完成","挂在树上的风筝","奈莉茜给了她一份力气。取回风筝、抱紧材料翻过矮墙的，都是诺娅自己。",{"title":"返回标题","new":"重新游玩本章","review":"重访宫苑"})
+
+func snapshot() -> Dictionary:
+	return {"chapter":"v1.e2","stage":stage,"map":map_id,"party":party.snapshot(),"clues":clues.duplicate(true)}
+
+func restore(s: Dictionary) -> void:
+	clear_motion()
+	stage = int(s.stage)
+	map_id = s.map
+	clues = s.clues.duplicate(true)
+	party.restore(s.party)
+	party.input_enabled = true
+
+func save_game() -> void:
+	var s: Dictionary = snapshot() if runner.active == "" else runner.checkpoint
+	last_saved = SaveManager.save_volume1(s)
+	notify("已保存到安全落点" if last_saved else "存档写入失败，请检查磁盘后重试")
+
+func notify(message: String) -> void:
+	notice = message
+	notice_time = 2.0
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and screen in ["play","pause"]:
+		save_game()
+
+func set_control(enabled: bool) -> void:
+	party.input_enabled = enabled
+	velocity = Vector2.ZERO
+
+func flag(id: String) -> Variant:
+	return clues.get(id,false)
+
+func empowered() -> bool:
+	return "e2_strength" in party.actors.noa.skills
+
+func switch_actor(id: String) -> void:
+	for channel in ["control","view","camera"]:
+		party.select(channel,id)
+	notify("现在操作　"+Story.NAMES[id])
+	chime(1.3)
+
+func change_map(id: String) -> void:
+	map_id = id
+	actor.position = Grounds.COURT_GATE - Vector2(0,68) if id == "court" else Grounds.STREET_GATE + Vector2(54,25)
+	actor.facing = Vector2.UP if id == "court" else Vector2.RIGHT
+	velocity = Vector2.ZERO
+	camera.position = actor.position
+	chime(0.8)
+
+func points() -> Dictionary:
+	if map_id == "street":
+		if stage == 8: return {"alley":Grounds.ALLEY}
+		return {"stall":Grounds.STALL,"wall":Grounds.WALL,"gate":Grounds.STREET_GATE}
+	var result := {"root":Grounds.TRUNK,"kite":Vector2(1212,446),"thread":Vector2(1227,539),"flowers":Grounds.DOG,"south":Grounds.COURT_GATE}
+	var other := "noa" if party.controlled == "nerisya" else "nerisya"
+	result[other] = party.actors[other].position
+	if stage >= 10:
+		result.erase("flowers")
+		result.dog = Grounds.DOG
+	return result
+
+func nearest() -> String:
+	var best := ""
+	var distance := 75.0
+	var marks := points()
+	for id in marks:
+		var d: float = actor.position.distance_to(marks[id])
+		if d < distance:
+			distance = d
+			best = id
+	return best
+
+func rule(id: String) -> Array:
+	for row in Story.RULES:
+		if row[0] == id and row[1] == stage and row[2] == party.controlled:
+			if row[4] in ["climb","vault"] and not empowered(): continue
+			return row
+	return []
+
+func interact() -> void:
+	if stage == 4:
+		runner.start("inspect")
+		return
+	var id := nearest()
+	if id == "": return
+	var row := rule(id)
+	if not row.is_empty():
+		runner.start(row[4])
+		return
+	var message := ""
+	match id:
+		"south","gate":
+			if stage in [5,9,10,11] and (party.controlled == "noa" or stage == 11):
+				change_map("court" if map_id == "street" else "street")
+				save_game()
+				return
+			message = "先去看看诺娅在等什么。" if stage < 5 else "直路上有人，只能沿矮墙绕过去。"
+		"noa": message = "你看，树冠右边！那一角红色就是我的风筝。" if stage < 3 else "刚才那只狗，还在护着它的宝贝呢。"
+		"root": message = "低枝正好能借力。让诺娅自己来吧。" if stage < 3 else "枝头已经空了。"
+		"kite": message = "红布角在枝头轻轻抖动。" if stage < 4 else "树叶间再也看不到那抹红色了。"
+		"thread":
+			clues.thread = true
+			message = "树皮上绕着一截断线，细丝在风里散开。"
+		"wall":
+			clues.wall = true
+			message = "诺娅抬手比了比墙沿。另一边是通宫门的小巷。"
+		"stall": message = "摊主指了指她怀里的竹条和线束，都配齐了。"
+		"nerisya": message = "去吧，我在院子里等你。"
+		"dog","flowers": message = "花圃边有几枚小小的爪印。"
+	notify(message)
+	save_clue(id)
+
+func save_clue(id: String) -> void:
+	if id in ["wall","thread"]:
+		last_saved = SaveManager.save_volume1(snapshot())
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo: return
+	if screen != "play": return
+	match event.keycode:
+		KEY_ESCAPE:
+			save_game()
+			if runner.active != "": runner.cancel()
+			screen = "pause"
+			ui.menu("旅途手记　 /　 暂停","歇一会儿",notice,{"resume":"继续探索","title":"返回标题"})
+		KEY_F5: save_game()
+		KEY_E,KEY_SPACE,KEY_ENTER:
+			if speaking or mode == "pluck": advance = true
+			elif runner.active == "": interact()
+		_: return
+	get_viewport().set_input_as_handled()
+
+func direction() -> Vector2:
+	var h := Input.get_axis("ui_left","ui_right") + int(Input.is_physical_key_pressed(KEY_D)) - int(Input.is_physical_key_pressed(KEY_A))
+	var v := Input.get_axis("ui_up","ui_down") + int(Input.is_physical_key_pressed(KEY_S)) - int(Input.is_physical_key_pressed(KEY_W))
+	if h != 0: return Vector2(signf(h),0)
+	return Vector2(0,signf(v))
+
+func walk(delta: float) -> void:
+	var input := direction()
+	var speed := 221.0 if party.controlled == "noa" else 178.0
+	if input != Vector2.ZERO: actor.facing = input
+	velocity = velocity.move_toward(input*speed,delta*(1350 if input == Vector2.ZERO else 980))
+	var next: Vector2 = actor.position + velocity*delta
+	var other = party.actors.noa if party.controlled == "nerisya" else party.actors.nerisya
+	if Grounds.can_walk(map_id,next,stage) and (map_id != "court" or next.distance_to(other.position) >= 28) and (map_id != "street" or next.distance_to(Grounds.STALL) >= 22):
+		actor.position = next
+	else: velocity = Vector2.ZERO
+	if stage == 6 and map_id == "street" and actor.position.distance_to(Grounds.STALL) > 105:
+		runner.start("ambush")
+
+func _physics_process(delta: float) -> void:
+	clock += delta
+	if screen == "play":
+		notice_time -= delta
+		if runner.active != "": runner.tick(delta)
+		elif party.input_enabled: walk(delta)
+		camera.position = camera.position.lerp(focus if camera_override else actor.position,1-exp(-6*delta))
+		refresh()
+	queue_redraw()
+
+func refresh() -> void:
+	ui.banner.text = "%s　 /　 %s%s" % ["宫苑小院" if map_id == "court" else "街口",Story.NAMES[party.controlled],"　✧ 强化中" if party.controlled == "noa" and empowered() else ""]
+	ui.objective.text = Story.GOALS[stage]
+	ui.caption.text = "F5 保存　　Esc 旅途手记"
+	target = nearest()
+	if speaking: ui.hint.text = "E　继续交谈"
+	elif mode != "": ui.hint.text = {"ascend":"按住 ↑ 或 W 攀向树枝","pluck":"E　伸手取下风筝","descend":"按住 ↓ 或 S 沿枝落地","vault":"按住 ↑ 或 W 蹬墙翻越","dig":"小狗用鼻尖推拢泥土……","cast":"强化魔法正在传递……","block":"一道人影拦住了归路……"}.get(mode,"")
+	elif stage == 4: ui.hint.text = "E　检查怀中的风筝"
+	elif notice_time > 0: ui.hint.text = notice
+	elif target != "":
+		var row := rule(target)
+		ui.hint.text = "E　" + (str(row[3]) if not row.is_empty() else str(Story.MARKS[target]))
+	else: ui.hint.text = "方向键 / WASD　移动　　 E　调查或交谈"
+
+func command(c: Dictionary, state: Dictionary, delta: float) -> int:
+	match c.op:
+		"Dialogue":
+			if not state.has("open"):
+				state.open = true
+				speaking = true
+				advance = false
+				ui.dialogue(c.actor,Story.NAMES[c.actor],c.id)
+			if not advance: return Runner.PENDING
+			advance = false
+			speaking = false
+			ui.dialog_box.hide()
+		"Camera":
+			camera_override = true
+			focus = Vector2(c.to[0],c.to[1])
+		"Activity": return activity(c.id,state,delta)
+		"CharacterSwitch": switch_actor(c.actor)
+		"SceneChange": change_map(c.id)
+		"SetFlag":
+			stage = c.value
+			if stage == 3: party.actors.noa.skills.append("e2_strength")
+			if stage == 11: party.actors.noa.skills.erase("e2_strength")
+		_: return Runner.FAILED
+	return Runner.DONE
+
+func activity(id: String,state: Dictionary,delta: float) -> int:
+	if not state.has("start"):
+		state.start = actor.position
+		state.elapsed = 0.0
+		mode = id
+		progress = 0
+		advance = false
+		if id in ["ascend","vault","cast"]: chime(1.0)
+	var step := delta
+	match id:
+		"ascend","vault":
+			if direction().y >= 0: step = 0
+		"descend":
+			if direction().y <= 0: step = 0
+		"pluck":
+			if not advance: return Runner.PENDING
+			plucked = true
+			chime(1.55)
+			step = 2
+	state.elapsed += step
+	progress = clampf(state.elapsed / (1.45 if id in ["ascend","descend","vault"] else 0.85),0,1)
+	match id:
+		"ascend": actor.position = state.start.lerp(Grounds.BRANCH,progress)
+		"descend": actor.position = state.start.lerp(Grounds.TRUNK+Vector2(0,20),progress)
+		"vault": actor.position = state.start.lerp(Grounds.LANDING,progress) - Vector2(0,95*sin(PI*progress))
+	if progress < 1: return Runner.PENDING
+	mode = ""
+	advance = false
+	return Runner.DONE
+
+func finished(_id: String,outcome: String) -> void:
+	clear_motion()
+	if outcome == "complete":
+		save_game()
+		if stage == 11: completion()
+
+func chime(pitch: float) -> void:
+	sound.stream = preload("res://volume1/art/chime.wav")
+	sound.pitch_scale = pitch
+	sound.volume_db = -15
+	sound.play()
+
+func prop(texture: Texture2D, foot: Vector2, height: float, tilt := 0.0) -> void:
+	var width := height*texture.get_width()/texture.get_height()
+	draw_set_transform(foot,tilt)
+	draw_texture_rect(texture,Rect2(-width/2,-height,width,height),false)
+	draw_set_transform(Vector2.ZERO)
+
+func draw_person(id: String) -> void:
+	var person = party.actors[id]
+	var at: Vector2 = person.position
+	draw_set_transform(at,0,Vector2(1,0.28))
+	draw_circle(Vector2.ZERO,23,Color("#24333262"))
+	draw_set_transform(Vector2.ZERO)
+	var moving := id == party.controlled and (velocity.length() > 5 or mode in ["ascend","descend","vault"])
+	var frame := 1 + int(clock * 9) % 2 if moving else 0
+	Art.draw_character(self,id,at-Vector2(0,17),person.facing,frame)
+	if screen == "play" and (mode == "cast" and id == "noa" or id == "noa" and mode in ["ascend","vault"]):
+		for i in 9:
+			var angle := clock*2 + i*TAU/9
+			var spark := at + Vector2(cos(angle)*30,sin(angle)*13-16-fmod(clock*38+i*12,62))
+			draw_circle(spark,2.7,Color("#ffe79c"))
+
+func marker(at: Vector2, active: bool) -> void:
+	var p := at + Vector2(0,-64 + sin(clock*2)*2)
+	var shade := Color("#ffe09b") if active else Color("#f2ebda")
+	draw_circle(p,10,Color("#20373be8"))
+	draw_arc(p,10,0,TAU,24,shade,1.8,true)
+	draw_circle(p,3,shade)
+
+func _draw() -> void:
+	var shown_map := "court" if screen in ["title","intro","complete"] else map_id
+	draw_texture_rect(Grounds.COURT if shown_map == "court" else Grounds.STREET,Rect2(Vector2.ZERO,Grounds.SIZE),false)
+	if shown_map == "court":
+		if stage < 4 and not plucked or screen in ["title","intro"]:
+			var p := Grounds.BRANCH + Vector2(16,-33+sin(clock*2)*2)
+			var silk := PackedVector2Array([p+Vector2(0,-21),p+Vector2(15,-2),p+Vector2(0,22),p+Vector2(-15,-2)])
+			draw_colored_polygon(silk,Color("#ae3a32"))
+			draw_colored_polygon(PackedVector2Array([silk[0],silk[1],p]),Color("#ffda81"))
+			draw_line(p+Vector2(0,20),p+Vector2(10,42),Color("#ffdda1"),2,true)
+		if stage >= 10:
+			prop(DOG,Grounds.DOG,47,0.08*sin(clock*5))
+			for i in 4:
+				var t := fmod(clock*1.8+i*0.23,1)
+				draw_circle(Grounds.DOG+Vector2(-18+30*t,-4-sin(t*PI)*10),2,Color("#78563d"))
+		var ids := ["nerisya","noa"]
+		ids.sort_custom(func(a,b): return party.actors[a].position.y < party.actors[b].position.y)
+		for id in ids: draw_person(id)
+	else:
+		prop(MERCHANT,Grounds.STALL-Vector2(0,15 if stage >= 7 else 0),80)
+		if runner.active == "ambush" or stage == 7:
+			prop(STRANGER,Vector2(790,391),89)
+		draw_person(party.controlled)
+	if screen == "play" and not speaking and mode == "":
+		var marks := points()
+		for id in marks:
+			if not rule(id).is_empty() or id == target or id in ["south","gate","alley"]:
+				marker(marks[id],not rule(id).is_empty())
