@@ -143,3 +143,13 @@ func save_exploration(payload: Dictionary) -> bool:
 
 func load_exploration() -> Dictionary:
 	return _read_save(_storage_directory() + "/exploration.json")
+
+# Replace the chapter checkpoint only after writing and flushing the new one.
+func save_volume1(payload: Dictionary) -> bool:
+	var path := _storage_directory() + "/volume1_e2.json"
+	if not _write_save(path + ".tmp",payload):
+		return false
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(path + ".tmp"),ProjectSettings.globalize_path(path)) == OK
+
+func load_volume1() -> Dictionary:
+	return _read_save(_storage_directory() + "/volume1_e2.json")
