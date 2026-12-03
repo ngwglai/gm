@@ -90,6 +90,46 @@ func speech() -> void:
 		await ticks(1)
 	check(false,"dialogue concluded")
 
+func street_encounter() -> void:
+	for i in 1200:
+		if game.combat.active:
+			break
+		if game.speaking:
+			await ticks(2)
+			press(KEY_E)
+		else:
+			await ticks(1)
+	check(game.combat.active,"street ambush starts combat")
+	check(game.combat.participant == "noa" and game.party.controlled == "noa","Noa is the active combatant")
+	for skill in ["strike","rush","sweep"]:
+		check(skill in game.actor.skills,"street combat unlocks "+skill)
+	press(KEY_F5)
+	var safe_save: Dictionary = SaveManager.load_volume1()
+	check(int(safe_save.stage) == 6 and safe_save.party.control == "noa","combat save returns to encounter boundary")
+	await capture("battle")
+	game.actor.pools.hp = 1
+	var recovered := false
+	for i in 360:
+		await ticks(1)
+		if game.combat.active and game.actor.pools.hp >= game.actor.profile.max.hp:
+			recovered = true
+			break
+	check(recovered,"defeat restores Noa and retries the encounter")
+	for attempt in 10:
+		if not game.combat.active:
+			break
+		press(KEY_2)
+		await ticks(50)
+		if game.combat.active:
+			press(KEY_3)
+			await ticks(50)
+		if game.combat.active:
+			press(KEY_1)
+			await ticks(50)
+	check(game.combat.result == "victory","Noa can defeat the street attacker with combat skills")
+	await speech()
+	check(game.stage == 7 and game.clues.get("street_fight_won",false),"victory unlocks the wall route")
+
 func checkpoint(n: int) -> void:
 	check(game.stage == n,"stage "+str(n))
 	if captures != "": return
@@ -227,7 +267,7 @@ func run() -> void:
 	await capture("04-market")
 	if alternate: await walk_axis("y",390)
 	await walk_axis("x",1458 if alternate else 1175)
-	await speech()
+	await street_encounter()
 	await checkpoint(7)
 	check(game.Grounds.can_walk("street",game.actor.position,7),"backstep stays on street")
 	await go(884,421)

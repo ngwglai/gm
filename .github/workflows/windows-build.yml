@@ -111,10 +111,34 @@ jobs:
           $p = Start-Process .\build\GM.exe -ArgumentList "--headless --quit-after 12" -PassThru -Wait
           if ($p.ExitCode -ne 0) { throw "Exported client failed to start" }
 
+      - name: Package E2 portable client
+        shell: pwsh
+        run: |
+          Copy-Item build/GM.exe build/GM-E2.exe
+          Compress-Archive -LiteralPath build/GM-E2.exe -DestinationPath build/GM-E2-Windows-x64.zip -CompressionLevel Optimal -Force
+          if (-not (Test-Path "build\GM-E2-Windows-x64.zip")) { throw "Portable E2 package was not created" }
+
+      - name: Verify packaged E2 portable client
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path build/portable-check | Out-Null
+          Expand-Archive -LiteralPath build/GM-E2-Windows-x64.zip -DestinationPath build/portable-check -Force
+          if (-not (Test-Path "build\portable-check\GM-E2.exe")) { throw "Portable E2 executable is missing from ZIP" }
+          $p = Start-Process .\build\portable-check\GM-E2.exe -ArgumentList "--headless --quit-after 12" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Packaged E2 client failed to start" }
+
       - name: Upload Windows client
         uses: actions/upload-artifact@v4
         with:
           name: GM-Windows-x64
           path: build/GM.exe
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload E2 portable package
+        uses: actions/upload-artifact@v4
+        with:
+          name: GM-E2-Windows-x64
+          path: build/GM-E2-Windows-x64.zip
           if-no-files-found: error
           retention-days: 7
