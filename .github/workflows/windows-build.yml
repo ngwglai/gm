@@ -107,6 +107,13 @@ jobs:
           $p = Start-Process .\build\portable-check\GM-Volume1.exe -ArgumentList "--headless --quit-after 12" -PassThru -Wait
           if ($p.ExitCode -ne 0) { throw "Packaged volume one client failed to start" }
 
+      - name: Launch the downloadable package from the chapter guide
+        shell: pwsh
+        run: |
+          Expand-Archive -LiteralPath docs/volume1/GM-Volume1-Windows-x64.zip -DestinationPath build/download-check
+          $p = Start-Process .\build\download-check\GM-Volume1.exe -ArgumentList "--headless --quit-after 12" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Chapter guide download failed to start" }
+
       - name: Upload Windows client
         uses: actions/upload-artifact@v4
         with:
