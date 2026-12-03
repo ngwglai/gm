@@ -3,6 +3,7 @@ import argparse
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SUITES = [
@@ -13,6 +14,7 @@ SUITES = [
     ("World map", ["res://tests/world_map.tscn"]),
     ("Daily systems and client journey", ["res://tests/daily.tscn"]),
     ("E2 journey", ["--fixed-fps", "120", "res://tests/volume1.tscn"]),
+    ("E2 fresh process", ["--fixed-fps", "120", "res://tests/volume1.tscn", "--", "--restore-only"]),
     ("E2 discoveries", ["--fixed-fps", "120", "res://tests/volume1.tscn", "--", "--kite-first"]),
     ("Client input", ["res://tests/client_flow.tscn"]),
 ]
@@ -22,10 +24,20 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--godot", default="godot")
     args = parser.parse_args()
+    with tempfile.TemporaryDirectory(prefix="gm-e2-") as fixtures:
+        return run_suites(args.godot, fixtures)
+
+
+def run_suites(godot, fixtures):
     for name, command in SUITES:
+        if name in ("E2 journey", "E2 fresh process"):
+            command = list(command)
+            if "--" not in command:
+                command.append("--")
+            command.append("--fixtures=" + fixtures)
         print(name, flush=True)
         result = subprocess.run(
-            [args.godot, "--headless", "--path", str(ROOT), *command],
+            [godot, "--headless", "--path", str(ROOT), *command],
             cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             encoding="utf-8", errors="replace", timeout=120,
         )

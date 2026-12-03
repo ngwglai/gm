@@ -2,14 +2,18 @@ extends Node
 const Chapter = preload("res://volume1/chapter.tscn")
 var game
 var captures := ""
+var failures := 0
 var checks := 0
 var alternate := false
+var fixture_dir := ""
+var restore_only := false
 
 func _ready() -> void:
 	call_deferred("run")
 
 func check(ok: bool, result: String) -> void:
 	if not ok:
+		failures += 1
 		printerr("FAIL: ",result," map=",game.map_id," stage=",game.stage," mode=",game.mode," at=",game.actor.position)
 		get_tree().quit(1)
 		set_process(false)
@@ -87,13 +91,33 @@ func checkpoint(n: int) -> void:
 	if captures != "": return
 	press(KEY_F5)
 	var before: Dictionary = game.snapshot()
+	if fixture_dir != "":
+		var sample := fixture_dir.path_join(str(n))
+		DirAccess.make_dir_recursive_absolute(sample)
+		var original := ProjectSettings.globalize_path("user://e2_test_"+str(OS.get_process_id())+"/volume1_e2.json")
+		check(DirAccess.copy_absolute(original,sample.path_join("volume1_e2.json"))==OK,"archive actual checkpoint "+str(n))
+		var expected := FileAccess.open(sample.path_join("expected.json"),FileAccess.WRITE)
+		expected.store_string(JSON.stringify(before))
+		expected.close()
 	spawn()
 	button("继续上次旅程")
 	check(JSON.stringify(before,"",true) == JSON.stringify(game.snapshot(),"",true),"disk roundtrip at "+str(n))
 
 func run() -> void:
 	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--fixtures="): fixture_dir = arg.trim_prefix("--fixtures=")
+		if arg == "--restore-only": restore_only = true
 		if arg.begins_with("--captures="): captures = arg.trim_prefix("--captures=")
+	if restore_only:
+		for n in [3,4,6,7,8,9,11]:
+			var sample := fixture_dir.path_join(str(n))
+			SaveManager.set_storage_directory_override(sample)
+			spawn()
+			button("继续上次旅程")
+			var expected := FileAccess.get_file_as_string(sample.path_join("expected.json"))
+			check(game.stage == n and JSON.stringify(game.snapshot(),"",true)==expected,"fresh process restored stage "+str(n))
+		get_tree().quit(int(failures>0))
+		return
 	alternate = "--kite-first" in OS.get_cmdline_user_args()
 	SaveManager.set_storage_directory_override("user://e2_test_"+str(OS.get_process_id()))
 	spawn()
@@ -241,4 +265,4 @@ func run() -> void:
 	game.sound.stop()
 	await get_tree().create_timer(0.3,true,false,true).timeout
 	OS.delay_msec(150)
-	get_tree().quit()
+	get_tree().quit(int(failures>0))
