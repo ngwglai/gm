@@ -1,9 +1,9 @@
 extends CanvasLayer
 signal chosen(id: String)
 const Art = preload("res://scripts/characters/character_art.gd")
-const MILK := Color("#fff3d7")
-const GOLD := Color("#edc77d")
-const INK := Color("#172b30")
+const MILK := Color("#fff6ed")
+const GOLD := Color("#e9cda1")
+const INK := Color("#333047")
 var overlay := Control.new()
 var hud := Control.new()
 var banner: Label
@@ -11,6 +11,7 @@ var objective: Label
 var hint: Label
 var caption: Label
 var portrait := TextureRect.new()
+var portrait_frame: Panel
 var buttons := VBoxContainer.new()
 var headline: Label
 var blurb: Label
@@ -24,8 +25,13 @@ func box(parent: Control, at: Vector2, dims: Vector2, color: Color) -> Panel:
 	var p := Panel.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
-	style.border_color = Color("#cba967")
+	style.border_color = Color("#c8a979")
+	style.set_border_width_all(1)
 	style.border_width_left = 3
+	style.set_corner_radius_all(10)
+	style.shadow_color = Color("#18152766")
+	style.shadow_size = 5
+	style.shadow_offset = Vector2(0, 3)
 	p.add_theme_stylebox_override("panel",style)
 	p.position = at
 	p.size = dims
@@ -49,23 +55,25 @@ func _ready() -> void:
 	hud.theme = font_theme
 	overlay.theme = font_theme
 	add_child(hud)
-	var info := box(hud,Vector2(24,22),Vector2(520,76),Color("#152a30ef"))
+	var info := box(hud,Vector2(24,22),Vector2(520,76),Color("#37354eeb"))
 	banner = line(info,Vector2(16,4),Vector2(490,28),16,GOLD)
 	objective = line(info,Vector2(16,30),Vector2(490,40),20,MILK)
-	hint = line(box(hud,Vector2(24,651),Vector2(740,46),Color("#152a30e9")),Vector2(16,0),Vector2(710,46),19,MILK)
+	hint = line(box(hud,Vector2(24,651),Vector2(740,46),Color("#37354ee9")),Vector2(16,0),Vector2(710,46),19,MILK)
 	caption = line(hud,Vector2(650,25),Vector2(600,32),18,MILK)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	caption.add_theme_constant_override("outline_size",5)
-	dialog_box = box(hud,Vector2(84,480),Vector2(1112,155),Color("#152a30f5"))
+	dialog_box = box(hud,Vector2(84,480),Vector2(1112,155),Color("#353249f5"))
 	dialog_box.add_child(portrait)
-	portrait.position = Vector2(24,20)
-	portrait.size = Vector2(114,114)
+	portrait_frame = box(dialog_box, Vector2(18, 13), Vector2(128, 128), Color("#6e6583"))
+	dialog_box.move_child(portrait_frame, 0)
+	portrait.position = Vector2(22, 17)
+	portrait.size = Vector2(120, 120)
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	speaker = line(dialog_box,Vector2(166,11),Vector2(850,36),23,GOLD)
 	words = line(dialog_box,Vector2(166,49),Vector2(892,85),24,MILK)
 	add_child(overlay)
-	var panel := box(overlay,Vector2(65,66),Vector2(565,592),Color("#14282ef4"))
+	var panel := box(overlay,Vector2(65,66),Vector2(565,592),Color("#302d46f4"))
 	eyebrow = line(panel,Vector2(47,45),Vector2(480,38),18,GOLD)
 	headline = line(panel,Vector2(45,97),Vector2(492,85),49,MILK)
 	blurb = line(panel,Vector2(47,192),Vector2(471,116),23,MILK)
@@ -93,7 +101,10 @@ func menu(kicker: String, title: String, description: String, options: Dictionar
 		b.add_theme_font_size_override("font_size",21)
 		for state in ["normal","hover","pressed","focus"]:
 			var style := StyleBoxFlat.new()
-			style.bg_color = Color("#365456") if state == "normal" else Color("#576960")
+			style.bg_color = Color("#595572") if state == "normal" else (Color("#4a405d") if state == "pressed" else Color("#746986"))
+			style.set_corner_radius_all(7)
+			style.set_border_width_all(1)
+			style.border_color = Color("#b99b75")
 			style.content_margin_left = 17
 			if state == "focus":
 				style.draw_center = false
@@ -113,8 +124,16 @@ func dialogue(id: String, name_text: String, body: String) -> void:
 	speaker.text = name_text
 	words.text = body
 	portrait.texture = Art.portrait_texture(id)
-	if id == "merchant" or id == "stranger":
-		portrait.texture = load("res://volume1/art/"+id+".png")
-	if preload("res://volume1/departure_room.gd").SPRITES.has(id):
-		portrait.texture = preload("res://volume1/departure_room.gd").SPRITES[id]
+	# Map-only sprites must not be substituted for dialogue illustrations.
+	# NPC portraits are opt-in and missing artwork leaves the text panel clean.
+	var portrait_path := "res://assets/portraits/" + id + "_portrait.webp"
+	if portrait.texture == null and ResourceLoader.exists(portrait_path):
+		portrait.texture = load(portrait_path)
+	portrait.visible = portrait.texture != null
+	portrait_frame.visible = portrait.visible
+	var left := 166.0 if portrait.visible else 24.0
+	speaker.position.x = left
+	words.position.x = left
+	speaker.size.x = 1060.0 - left
+	words.size.x = 1060.0 - left
 	dialog_box.show()

@@ -37,6 +37,10 @@ func test_character_art() -> void:
 		var portrait: Texture2D = CharacterArt.portrait_texture(id)
 		check(sprite.get_width() == 64 and sprite.get_height() == 72, id + " uses the 2x2 chibi atlas")
 		check(portrait != null and portrait.get_width() == 96 and portrait.get_height() == 96, id + " dialogue portrait crop")
+	for id in ["npc_guard", "npc_noble", "npc_cleric", "npc_villager"]:
+		var npc: Texture2D = CharacterArt.npc_texture(id)
+		check(npc != null and npc.get_width() == 48 and npc.get_height() == 56, id + " role sprite imported")
+		check(CharacterArt.portrait_texture(id) == null, id + " map sprite does not leak into dialogue")
 	check(CharacterArt.portrait_texture("narrator") == null, "narrator has no character portrait")
 	check(CharacterArt.frame_region(Vector2.DOWN) == Rect2(0, 0, 32, 36), "Image2.6 front view mapping")
 	check(CharacterArt.frame_region(Vector2.LEFT) == Rect2(32, 0, 32, 36), "Image2.6 left view mapping")
