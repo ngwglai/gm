@@ -5,6 +5,8 @@ const Room = preload("res://volume1/departure_room.gd")
 const Grounds = preload("res://volume1/grounds.gd")
 const Art = preload("res://scripts/characters/character_art.gd")
 const GARETH = preload("res://volume1/art/gareth.svg")
+const GUARD = preload("res://assets/characters/npc_guard.webp")
+const NOBLE = preload("res://assets/characters/npc_noble.webp")
 const THRONE = preload("res://world/art/throne.svg")
 const FLAG = preload("res://world/art/banner.svg")
 const DUMMY = preload("res://world/art/dummy.svg")
@@ -23,7 +25,7 @@ const POINTS := {
 }
 const CROWD := {"B1":["livia","ailin","noa"],"C1":["marco","marshal","water"],"C2":["marshal","water","roland"],"D1":["roland","gareth"],"D2":["water","roland"],"E1":["roland"]}
 const PROPS := {"seal":DESK,"model":DESK,"receipt":DESK,"ledger":DESK,"robe":Room.CLOTHES,"ribbon":FLAG,"seat":THRONE,"list":DESK,"basket":Room.TABLE,"bed":Room.BED,"well":RACK,"roll":DESK,"clock":Room.LAMP,"paper":DESK,"book":Room.SHELF,"order":DESK,"letter":DESK,"field":PLOTS,"canal":PLOTS,"skip":Room.LAMP}
-const PEOPLE := {"gareth":GARETH,"guard":GARETH,"marshal":Room.SPRITES.visitor,"water":Room.SPRITES.merchant,"maid":Room.SPRITES.linen}
+const PEOPLE := {"gareth":GARETH,"guard":GUARD,"marshal":NOBLE,"water":Room.SPRITES.merchant,"maid":Room.SPRITES.linen}
 static func marks(stage: int) -> Dictionary:
 	var beat := Opening.row(stage)
 	var spots: Dictionary = POINTS[beat[1]]

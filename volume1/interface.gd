@@ -11,6 +11,7 @@ var objective: Label
 var hint: Label
 var caption: Label
 var portrait := TextureRect.new()
+var portrait_frame: Panel
 var buttons := VBoxContainer.new()
 var headline: Label
 var blurb: Label
@@ -63,8 +64,8 @@ func _ready() -> void:
 	caption.add_theme_constant_override("outline_size",5)
 	dialog_box = box(hud,Vector2(84,480),Vector2(1112,155),Color("#353249f5"))
 	dialog_box.add_child(portrait)
-	var frame := box(dialog_box, Vector2(18, 13), Vector2(128, 128), Color("#6e6583"))
-	dialog_box.move_child(frame, 0)
+	portrait_frame = box(dialog_box, Vector2(18, 13), Vector2(128, 128), Color("#6e6583"))
+	dialog_box.move_child(portrait_frame, 0)
 	portrait.position = Vector2(22, 17)
 	portrait.size = Vector2(120, 120)
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -129,7 +130,7 @@ func dialogue(id: String, name_text: String, body: String) -> void:
 	if portrait.texture == null and ResourceLoader.exists(portrait_path):
 		portrait.texture = load(portrait_path)
 	portrait.visible = portrait.texture != null
-	portrait.get_parent().get_child(0).visible = portrait.visible
+	portrait_frame.visible = portrait.visible
 	var left := 166.0 if portrait.visible else 24.0
 	speaker.position.x = left
 	words.position.x = left

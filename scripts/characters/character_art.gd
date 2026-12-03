@@ -10,6 +10,13 @@ const PORTRAITS := {
 	"noa": preload("res://assets/portraits/noa_portrait.webp"),
 }
 
+const NPC_TEXTURES := {
+	"npc_guard": preload("res://assets/characters/npc_guard.webp"),
+	"npc_noble": preload("res://assets/characters/npc_noble.webp"),
+	"npc_cleric": preload("res://assets/characters/npc_cleric.webp"),
+	"npc_villager": preload("res://assets/characters/npc_villager.webp"),
+}
+
 const CELL_SIZE := Vector2(32, 36)
 const PORTRAIT_SIZE := Vector2(96, 96)
 
@@ -22,6 +29,10 @@ static func texture_for(character_id: String) -> Texture2D:
 			return NERISYA
 		_:
 			return NOA
+
+
+static func npc_texture(character_id: String) -> Texture2D:
+	return NPC_TEXTURES.get(character_id, null)
 
 
 static func portrait_texture(character_id: String) -> Texture2D:
@@ -47,6 +58,10 @@ static func draw_character(canvas: CanvasItem, character_id: String, center: Vec
 	var texture := atlas if atlas != null else texture_for(character_id)
 	var bob := -1.5 if frame == 1 else (1.0 if frame == 2 else 0.0)
 	var destination := Rect2(center + Vector2(-31, -48 + bob), Vector2(62, 72))
+	var npc := npc_texture(character_id)
+	if atlas == null and npc != null:
+		canvas.draw_texture_rect(npc, destination, false)
+		return
 	canvas.draw_texture_rect_region(texture, destination, frame_region(direction, frame))
 
 
