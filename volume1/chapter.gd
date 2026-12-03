@@ -432,17 +432,19 @@ func street_battle(state: Dictionary) -> int:
 	if not state.has("battle_initialized"):
 		state.battle_initialized = true
 		state.battle_start = actor.position
-		if not start_street_battle(state.battle_start):
+		var battle_start: Vector2 = state.battle_start
+		if not start_street_battle(battle_start):
 			return Runner.FAILED
 		notify("保护好风筝和修理材料！")
 		return Runner.PENDING
 	if combat.active:
 		return Runner.PENDING
 	if combat.result == "defeat":
+		var battle_start: Vector2 = state.battle_start
 		actor.recover("hp",actor.profile.max.hp)
 		actor.cooldowns.clear()
-		actor.position = state.battle_start
-		if not start_street_battle(state.battle_start):
+		actor.position = battle_start
+		if not start_street_battle(battle_start):
 			return Runner.FAILED
 		notify("诺娅稳住了脚步，再次迎上袭击者。")
 		return Runner.PENDING
