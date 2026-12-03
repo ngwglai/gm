@@ -16,6 +16,7 @@ SUITES = [
     ("E2 journey", ["--fixed-fps", "120", "res://tests/volume1.tscn"]),
     ("E2 fresh process", ["--fixed-fps", "120", "res://tests/volume1.tscn", "--", "--restore-only"]),
     ("E2 discoveries", ["--fixed-fps", "120", "res://tests/volume1.tscn", "--", "--kite-first"]),
+    ("E3 departure and checkpoint reloads", ["--fixed-fps", "120", "res://tests/departure.tscn"]),
     ("Client input", ["res://tests/client_flow.tscn"]),
 ]
 

@@ -16,3 +16,9 @@
 | [Windows 原生构建](https://github.com/ngwglai/gm/actions/runs/47026893944) | E2 战斗回归、Windows 导出、便携 ZIP 解压与启动验证 |
 
 ![奈莉茜和诺娅在廊下交谈](screens/dialogue-return.png)
+
+## E3《艾琳出走》
+
+完成 E2 后，在结算页选择「下一章 · 艾琳出走」。已有 E2 通关存档可以直接继续。方向键或 WASD 移动，靠近人或物按 E；每段对话也用 E 推进。跟着艾琳和另外两位女仆从马尔科家走到王宫，领到床位后可以自由走动，从侧门经街口返回宅邸。
+
+[事件与存档](ARCHITECTURE.md#e3-事件和居民) · [验收记录](TEST-REPORT.md#e3-艾琳出走)

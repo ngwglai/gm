@@ -1,5 +1,7 @@
 extends Node2D
 
+const Departure = preload("res://volume1/departure.gd")
+const Room = preload("res://volume1/departure_room.gd")
 const Grounds = preload("res://volume1/grounds.gd")
 const Story = preload("res://volume1/story.gd")
 const Art = preload("res://scripts/characters/character_art.gd")
@@ -37,6 +39,7 @@ var actor:
 	get: return party.actors[party.controlled]
 
 func _ready() -> void:
+	runner.catalog.merge(Departure.events())
 	add_child(camera)
 	camera.zoom = Vector2.ONE * 1.13
 	camera.limit_left = 0
@@ -80,8 +83,11 @@ func clear_motion() -> void:
 
 func saved_chapter() -> Dictionary:
 	var s := SaveManager.load_volume1()
-	if s.get("chapter") != "v1.e2" or not s.has_all(["stage","map","party","clues"]): return {}
-	if int(s.stage) < 0 or int(s.stage) >= Story.GOALS.size() or not s.map in ["court","street"]: return {}
+	if not s.has_all(["stage","map","party","clues"]): return {}
+	var e3: bool = s.get("chapter") == "v1.e3"
+	if e3:
+		if not Departure.valid_map(int(s.stage),s.map): return {}
+	elif s.get("chapter") != "v1.e2" or int(s.stage) < 0 or int(s.stage) >= Story.GOALS.size() or not s.map in ["court","street"]: return {}
 	if not s.party is Dictionary or not s.party.has_all(["actors","view","control","camera","passenger","pusher","input"]): return {}
 	if not s.clues is Dictionary or not s.party.actors is Dictionary: return {}
 	for id in party.actors:
@@ -89,7 +95,7 @@ func saved_chapter() -> Dictionary:
 		if not saved is Dictionary or not saved.has_all(["pos","face","pools","present","seated","skills","cooldowns"]): return {}
 		if not preload("res://systems/command_schema.gd").pair(saved.pos) or not preload("res://systems/command_schema.gd").pair(saved.face): return {}
 		if not saved.pools is Dictionary or not saved.skills is Array or not saved.cooldowns is Dictionary: return {}
-	var expected := "noa" if int(s.stage) in range(3,10) else "nerisya"
+	var expected := "noa" if e3 or int(s.stage) in range(3,10) else "nerisya"
 	if s.party.control != expected or s.party.camera != expected or s.party.view != expected: return {}
 	return s
 
@@ -120,6 +126,13 @@ func choose(id: String) -> void:
 			restore(saved)
 			if stage == 11: completion()
 			else: play()
+		"departure":
+			if stage != 11 or screen != "complete": return
+			stage = Departure.FIRST
+			switch_actor("noa")
+			change_map("manor")
+			play()
+			save_game()
 		"resume": play()
 		"review": play()
 		"title":
@@ -134,10 +147,10 @@ func play() -> void:
 
 func completion() -> void:
 	screen = "complete"
-	ui.menu("第一卷　 /　 章节完成","挂在树上的风筝","奈莉茜给了她一份力气。取回风筝、抱紧材料翻过矮墙的，都是诺娅自己。",{"title":"返回标题","new":"重新游玩本章","review":"重访宫苑"})
+	ui.menu("第一卷　 /　 章节完成","挂在树上的风筝","奈莉茜给了她一份力气。取回风筝、抱紧材料翻过矮墙的，都是诺娅自己。",{"departure":"下一章 · 艾琳出走","review":"重访宫苑","new":"重新游玩本章","title":"返回标题"})
 
 func snapshot() -> Dictionary:
-	return {"chapter":"v1.e2","stage":stage,"map":map_id,"party":party.snapshot(),"clues":clues.duplicate(true)}
+	return {"chapter":"v1.e3" if stage >= Departure.FIRST else "v1.e2","stage":stage,"map":map_id,"party":party.snapshot(),"clues":clues.duplicate(true)}
 
 func restore(s: Dictionary) -> void:
 	clear_motion()
@@ -181,14 +194,20 @@ func switch_actor(id: String) -> void:
 	chime(1.3)
 
 func change_map(id: String) -> void:
+	var previous_map := map_id
 	map_id = id
 	actor.position = Grounds.COURT_GATE - Vector2(0,90) if id == "court" else Grounds.STREET_GATE + Vector2(98,25)
+	if stage >= Departure.FIRST:
+		match id:
+			"manor","quarters": actor.position = Vector2(405,480)
+			"street": actor.position = Vector2(1140,395) if previous_map == "manor" else Vector2(285,395)
 	actor.facing = Vector2.UP if id == "court" else Vector2.RIGHT
 	velocity = Vector2.ZERO
 	camera.position = actor.position
 	chime(0.8)
 
 func points() -> Dictionary:
+	if stage >= Departure.FIRST: return Departure.points(stage,map_id,actor.position)
 	if map_id == "street":
 		if stage == 8: return {"alley":Grounds.ALLEY}
 		return {"stall":Grounds.STALL,"wall":Grounds.WALL,"gate":Grounds.STREET_GATE}
@@ -212,6 +231,11 @@ func nearest() -> String:
 	return best
 
 func rule(id: String) -> Array:
+	if stage >= Departure.FIRST:
+		if stage < Departure.COMPLETE:
+			var step: Array = Departure.STEPS[stage-Departure.FIRST]
+			if id == step[0]: return [id,stage,"noa",Departure.NAMES[id],step[1]]
+		return []
 	for row in Story.RULES:
 		if row[0] == id and row[1] == stage and row[2] == party.controlled:
 			if row[4] in ["climb","vault"] and not empowered(): continue
@@ -227,6 +251,12 @@ func interact() -> void:
 	var row := rule(id)
 	if not row.is_empty():
 		runner.start(row[4])
+		return
+	if stage >= Departure.FIRST:
+		if stage == Departure.COMPLETE and id in ["gate","door"]:
+			change_map(("quarters" if id == "gate" else "manor") if map_id == "street" else "street")
+			save_game()
+		else: notify(Departure.SMALL_TALK[id])
 		return
 	var message := ""
 	match id:
@@ -310,6 +340,11 @@ func walk(delta: float) -> void:
 	velocity = velocity.move_toward(input*speed,delta*(1350 if input == Vector2.ZERO else 980))
 	var next: Vector2 = actor.position + velocity*delta
 	var other = party.actors.noa if party.controlled == "nerisya" else party.actors.nerisya
+	if stage >= Departure.FIRST:
+		var allowed := Grounds.can_walk(map_id,next,stage) if map_id == "street" else Rect2(215,330,1095,248).has_point(next)
+		if allowed: actor.position = next
+		else: velocity = Vector2.ZERO
+		return
 	var clear := Grounds.can_walk(map_id,next,stage)
 	if map_id == "court":
 		clear = clear and next.distance_to(other.position) >= 28
@@ -366,6 +401,16 @@ func refresh() -> void:
 		ui.caption.text = "诺娅 HP %d/%d　　袭击者 HP %d/%d" % [int(actor.pools.hp),int(actor.profile.max.hp),enemy_hp,enemy_max]
 		ui.hint.text = "WASD 移动　　1 近身打击　　2 突进　　3 回旋击"
 		return
+	if stage >= Departure.FIRST:
+		ui.banner.text = "第一卷 · 艾琳出走　 /　"+Departure.PLACES[map_id]
+		ui.objective.text = Departure.GOALS[stage-Departure.FIRST]
+		ui.caption.text = "诺娅　　F5 保存　　Esc 旅途手记"
+		target = nearest()
+		if speaking: ui.hint.text = "E　继续交谈"
+		elif notice_time > 0: ui.hint.text = notice
+		elif target != "": ui.hint.text = "E　"+Departure.NAMES[target]
+		else: ui.hint.text = "方向键 / WASD　移动　　 E　调查或交谈"
+		return
 	ui.banner.text = "%s　 /　 %s%s" % ["宫苑小院" if map_id == "court" else "街口",Story.NAMES[party.controlled],"　✧ 强化中" if party.controlled == "noa" and empowered() else ""]
 	ui.objective.text = Story.GOALS[stage]
 	var cargo := ""
@@ -389,7 +434,7 @@ func command(c: Dictionary, state: Dictionary, delta: float) -> int:
 				state.open = true
 				speaking = true
 				advance = false
-				ui.dialogue(c.actor,Story.NAMES[c.actor],c.id)
+				ui.dialogue(c.actor,Story.NAMES.get(c.actor,Departure.NAMES.get(c.actor,"")),c.id)
 			if not advance: return Runner.PENDING
 			advance = false
 			speaking = false
@@ -402,6 +447,9 @@ func command(c: Dictionary, state: Dictionary, delta: float) -> int:
 		"SceneChange": change_map(c.id)
 		"SetFlag":
 			stage = c.value
+			if stage == Departure.COMPLETE:
+				clues.e3_complete = true
+				clues.e4_ready = true
 			if stage == 3: party.actors.noa.skills.append("e2_strength")
 			if stage == 11: party.actors.noa.skills.erase("e2_strength")
 		_: return Runner.FAILED
@@ -555,7 +603,29 @@ func marker(at: Vector2, active: bool) -> void:
 	draw_arc(p,10,0,TAU,24,shade,1.8,true)
 	draw_circle(p,3,shade)
 
+func draw_departure() -> void:
+	if map_id == "street":
+		draw_texture_rect(Grounds.STREET,Rect2(Vector2.ZERO,Grounds.SIZE),false)
+	else: Room.draw_room(self,map_id == "quarters")
+	var people := Departure.residents(stage,map_id,actor.position)
+	people.noa = actor.position
+	var ids := people.keys()
+	ids.sort_custom(func(a,b): return people[a].y < people[b].y)
+	for id in ids:
+		var at: Vector2 = people[id]
+		if id == "noa": draw_person(id)
+		elif Room.SPRITES.has(id): prop(Room.SPRITES[id],at,75)
+		else: Art.draw_character(self,id,at-Vector2(0,17),Vector2.DOWN)
+	if not speaking:
+		var marks := points()
+		for id in marks:
+			if not rule(id).is_empty() or id == target or id in ["gate","door"]:
+				marker(marks[id],not rule(id).is_empty())
+
 func _draw() -> void:
+	if stage >= Departure.FIRST and screen in ["play","pause"]:
+		draw_departure()
+		return
 	var shown_map := "court" if screen in ["title","intro","complete"] else map_id
 	draw_texture_rect(Grounds.COURT if shown_map == "court" else Grounds.STREET,Rect2(Vector2.ZERO,Grounds.SIZE),false)
 	if shown_map == "court":

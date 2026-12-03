@@ -115,4 +115,6 @@ func dialogue(id: String, name_text: String, body: String) -> void:
 	portrait.texture = Art.portrait_texture(id)
 	if id == "merchant" or id == "stranger":
 		portrait.texture = load("res://volume1/art/"+id+".png")
+	if preload("res://volume1/departure_room.gd").SPRITES.has(id):
+		portrait.texture = preload("res://volume1/departure_room.gd").SPRITES[id]
 	dialog_box.show()

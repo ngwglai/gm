@@ -98,6 +98,10 @@ jobs:
           ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --fixed-fps 120 --path . res://tests/volume1.tscn"
           ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --fixed-fps 120 --path . res://tests/volume1.tscn -- --kite-first"
 
+      - name: Play E3 and reload each checkpoint
+        shell: pwsh
+        run: ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --fixed-fps 120 --path . res://tests/departure.tscn"
+
       - name: Export Windows client
         shell: pwsh
         run: |
