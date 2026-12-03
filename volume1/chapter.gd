@@ -167,7 +167,7 @@ func switch_actor(id: String) -> void:
 
 func change_map(id: String) -> void:
 	map_id = id
-	actor.position = Grounds.COURT_GATE - Vector2(0,68) if id == "court" else Grounds.STREET_GATE + Vector2(54,25)
+	actor.position = Grounds.COURT_GATE - Vector2(0,90) if id == "court" else Grounds.STREET_GATE + Vector2(98,25)
 	actor.facing = Vector2.UP if id == "court" else Vector2.RIGHT
 	velocity = Vector2.ZERO
 	camera.position = actor.position
@@ -370,7 +370,9 @@ func activity(id: String,state: Dictionary,delta: float) -> int:
 	state.elapsed += step
 	progress = clampf(state.elapsed / (1.45 if id in ["ascend","descend","vault"] else 0.85),0,1)
 	match id:
-		"block": actor.position = state.start.lerp(state.start+Vector2(12,0),progress)
+		"block":
+			var backstep: Vector2 = state.start + Vector2(12*progress,0)
+			if Grounds.can_walk(map_id,backstep,stage): actor.position = backstep
 		"ascend": actor.position = state.start.lerp(Grounds.BRANCH,progress)
 		"descend": actor.position = state.start.lerp(Grounds.TRUNK+Vector2(0,20),progress)
 		"vault": actor.position = state.start.lerp(Grounds.LANDING,progress) - Vector2(0,95*sin(PI*progress))
