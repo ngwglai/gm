@@ -1,5 +1,7 @@
 extends Node2D
 
+const Opening = preload("res://volume1/opening.gd")
+const OpeningScene = preload("res://volume1/opening_scene.gd")
 const Aftermath = preload("res://volume1/aftermath.gd")
 const Visit = preload("res://volume1/visit.gd")
 const Departure = preload("res://volume1/departure.gd")
@@ -24,6 +26,7 @@ var map_id := "court"
 var stage := 0
 var clues := {}
 var screen := "title"
+var opening_intro := true
 var mode := ""
 var clock := 0.0
 var velocity := Vector2.ZERO
@@ -41,6 +44,7 @@ var actor:
 	get: return party.actors[party.controlled]
 
 func _ready() -> void:
+	runner.catalog.merge(Opening.events())
 	runner.catalog.merge(Departure.events())
 	runner.catalog.merge(Visit.events())
 	runner.catalog.merge(Aftermath.events())
@@ -56,6 +60,17 @@ func _ready() -> void:
 	runner.finished.connect(finished)
 	reset_chapter()
 	title()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--chapter="):
+			var code := arg.trim_prefix("--chapter=").to_upper()
+			if not Opening.TITLES.has(code) and code != "E2": continue
+			SaveManager.set_storage_directory_override("user://chapter_preview/"+code)
+			if code == "E2": choose("start")
+			else:
+				for s in range(Opening.FIRST, Opening.FIRST+Opening.STEPS.size()):
+					if Opening.row(s)[0] == code:
+						begin_opening(s)
+						break
 
 func read_phase2_catalog(id: String) -> Dictionary:
 	var value: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/phase2/%s.json" % id))
@@ -91,7 +106,10 @@ func saved_chapter() -> Dictionary:
 	var e3: bool = s.get("chapter") == "v1.e3"
 	var e4: bool = s.get("chapter") == "v1.e4"
 	var e5: bool = s.get("chapter") == "v1.e5"
-	if e5:
+	if Opening.valid(int(s.stage)):
+		var beat := Opening.row(int(s.stage))
+		if s.get("chapter") != "v1."+beat[0].to_lower() or s.map != beat[1]: return {}
+	elif e5:
 		if int(s.stage) <= Aftermath.START or int(s.stage) > Aftermath.COMPLETE or s.map not in ["quarters","manor","street"]: return {}
 	elif e4:
 		if not Visit.valid_map(int(s.stage),s.map): return {}
@@ -111,11 +129,12 @@ func saved_chapter() -> Dictionary:
 
 func title() -> void:
 	screen = "title"
+	opening_intro = true
 	var choices := {}
 	if not saved_chapter().is_empty(): choices["continue"] = "继续上次旅程"
 	choices["new"] = "从卷首开始"
 	choices["world"] = "进入既有王都世界"
-	ui.menu("阿尔维恩王国　 /　 第一卷", "挂在树上的风筝","宫苑里起风了。诺娅还握着线轴，却怎么也收不回最后一截线。",choices)
+	ui.menu("阿尔维恩王国　 /　 第一卷", "七支蜡烛","诺娅伸手护住火苗。长桌那头，奈莉茜给父王留了一把椅子。",choices)
 	camera.position = Vector2(920,360)
 
 func choose(id: String) -> void:
@@ -123,9 +142,15 @@ func choose(id: String) -> void:
 		"world": get_tree().change_scene_to_file("res://world/world.tscn")
 		"new":
 			screen = "intro"
+			ui.menu("第一卷　 /　 B1","七岁的生日","长桌搬进了花园。孤儿院的客人快到了，薇雅正等你来铺桌布。",{"birthday":"去花园","title":"返回标题"})
+		"birthday": begin_opening(Opening.FIRST)
+		"kite":
+			opening_intro = false
+			screen = "intro"
 			ui.menu("第一卷　 /　 E2","宫苑的午后","罗兰正在追查腐败。宫墙之内，诺娅踮起脚，又往树冠里看了一眼。",{"start":"走进小院","title":"返回标题"})
 		"start":
 			reset_chapter()
+			clues = Opening.prior(0)
 			play()
 			save_game()
 		"continue":
@@ -157,9 +182,20 @@ func play() -> void:
 
 func completion() -> void:
 	screen = "complete"
-	ui.menu("第一卷　 /　 章节完成","挂在树上的风筝","奈莉茜给了她一份力气。取回风筝、抱紧材料翻过矮墙的，都是诺娅自己。",{"departure":"下一章 · 艾琳出走","review":"重访宫苑","new":"重新游玩本章","title":"返回标题"})
+	ui.menu("第一卷　 /　 章节完成","挂在树上的风筝","奈莉茜给了她一份力气。取回风筝、抱紧材料翻过矮墙的，都是诺娅自己。",{"departure":"下一章 · 艾琳出走","review":"重访宫苑","kite":"重新游玩本章","title":"返回标题"})
+
+func begin_opening(at_stage: int) -> void:
+	reset_chapter()
+	stage = at_stage
+	map_id = Opening.row(stage)[1]
+	actor.position = Vector2(474,499)
+	clues = Opening.prior(stage)
+	play()
+	save_game()
 
 func snapshot() -> Dictionary:
+	if stage < 0:
+		return {"chapter":"v1."+Opening.row(stage)[0].to_lower(),"stage":stage,"map":map_id,"party":party.snapshot(),"clues":clues.duplicate(true)}
 	return {"chapter":"v1.e5" if stage > Aftermath.START else "v1.e4" if stage > Visit.START else "v1.e3" if stage >= Departure.FIRST else "v1.e2","stage":stage,"map":map_id,"party":party.snapshot(),"clues":clues.duplicate(true)}
 
 func restore(s: Dictionary) -> void:
@@ -171,6 +207,8 @@ func restore(s: Dictionary) -> void:
 	stage = int(s.stage)
 	map_id = s.map
 	clues = s.clues.duplicate(true)
+	if stage >= 0 and not clues.has("e1_complete"):
+		clues.merge(Opening.prior(0))
 	party.restore(s.party)
 	party.input_enabled = true
 
@@ -227,6 +265,7 @@ func residents() -> Dictionary:
 	return Departure.residents(stage,map_id,actor.position)
 
 func points() -> Dictionary:
+	if stage < 0: return OpeningScene.marks(stage)
 	if stage >= Aftermath.START:
 		var marks := Visit.points(Visit.COMPLETE,map_id,Vector2.ZERO)
 		marks.merge(residents(),true)
@@ -276,6 +315,17 @@ func rule(id: String) -> Array:
 	return []
 
 func interact() -> void:
+	if stage < 0:
+		var id := nearest()
+		var beat := Opening.row(stage)
+		if id == beat[2]: runner.start(Opening.event_id(stage))
+		elif id == "skip":
+			clues.massage_skipped = true
+			enter_next_opening(Opening.next(stage))
+			save_game()
+		elif id != "":
+			notify(Opening.REMARKS.get(id,"身边的人安静地等待着。"))
+		return
 	if stage == 4:
 		runner.start("inspect")
 		return
@@ -342,6 +392,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			KEY_1: skill = "strike"
 			KEY_2: skill = "rush"
 			KEY_3: skill = "sweep"
+		if stage < 0:
+			skill = {KEY_1:"star",KEY_2:"ray",KEY_3:"nova"}.get(event.keycode,"")
 		if skill != "":
 			var enemy = nearest_enemy()
 			if enemy != null and combat.cast(skill,enemy.position):
@@ -356,7 +408,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			ui.menu("旅途手记　 /　 暂停","歇一会儿",notice,{"resume":"继续探索","title":"返回标题"})
 		KEY_F5: save_game()
 		KEY_E,KEY_SPACE,KEY_ENTER:
-			if speaking or mode == "pluck": advance = true
+			if speaking or mode in ["pluck","terminal"]: advance = true
 			elif runner.active == "": interact()
 		_: return
 	get_viewport().set_input_as_handled()
@@ -373,6 +425,9 @@ func walk(delta: float) -> void:
 	if input != Vector2.ZERO: actor.facing = input
 	velocity = velocity.move_toward(input*speed,delta*(1350 if input == Vector2.ZERO else 980))
 	var next: Vector2 = actor.position + velocity*delta
+	if stage < 0:
+		actor.position = next.clamp(Vector2(285,354),Vector2(1200,555))
+		return
 	var other = party.actors.noa if party.controlled == "nerisya" else party.actors.nerisya
 	if stage >= Departure.FIRST:
 		var allowed := Grounds.can_walk(map_id,next,stage) if map_id == "street" else Rect2(215,330,1095,248).has_point(next)
@@ -436,6 +491,22 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 func refresh() -> void:
+	if stage < 0:
+		var beat := Opening.row(stage)
+		ui.banner.text = "%s · %s　/　%s" % [beat[0],Opening.TITLES[beat[0]],Opening.PLACES[map_id]]
+		ui.objective.text = beat[3]
+		ui.caption.text = "奈莉茜　　F5 保存　　Esc 旅途手记"
+		target = nearest()
+		if combat.active:
+			ui.hint.text = "方向键移动　　1 星矢　　2 星轨　　3 星落"
+			ui.objective.text = "与加雷斯决斗 · 向团长施放魔法"
+		elif speaking: ui.hint.text = "E　继续交谈"
+		elif mode == "terminal": ui.hint.text = "交易终端　·　E 确认订购太阳能空调" if beat[2] == "receipt" else "交易终端　·　E 接通历史咨询服务"
+		elif mode == "rain": ui.hint.text = "按住 ↑ 或 W　凝聚雨云"
+		elif notice_time > 0: ui.hint.text = notice
+		elif target != "": ui.hint.text = "E　"+Opening.NAMES.get(target,target)
+		else: ui.hint.text = "方向键 / WASD　接近金色标记　　 E　互动"
+		return
 	if combat.active:
 		var enemy = nearest_enemy()
 		var enemy_hp := 0
@@ -491,7 +562,8 @@ func command(c: Dictionary, state: Dictionary, delta: float) -> int:
 					var people := points()
 					if people.has(c.actor): actor.facing = actor.position.direction_to(people[c.actor])
 				advance = false
-				ui.dialogue(c.actor,Story.NAMES.get(c.actor,Departure.NAMES.get(c.actor,Aftermath.NAMES.get(c.actor,""))),c.id)
+				var speaker_name: String = Opening.NAMES.get(c.actor,"") if stage < 0 else Story.NAMES.get(c.actor,Departure.NAMES.get(c.actor,Aftermath.NAMES.get(c.actor,"")))
+				ui.dialogue(c.actor,speaker_name,c.id)
 			if not advance: return Runner.PENDING
 			advance = false
 			speaking = false
@@ -503,6 +575,10 @@ func command(c: Dictionary, state: Dictionary, delta: float) -> int:
 		"CharacterSwitch": switch_actor(c.actor)
 		"SceneChange": change_map(c.id)
 		"SetFlag":
+			if stage < 0:
+				Opening.record(stage,clues)
+				enter_next_opening(int(c.value))
+				return Runner.DONE
 			stage = c.value
 			if stage == Departure.COMPLETE:
 				clues.e3_complete = true
@@ -523,6 +599,36 @@ func command(c: Dictionary, state: Dictionary, delta: float) -> int:
 			if stage == 11: party.actors.noa.skills.erase("e2_strength")
 		_: return Runner.FAILED
 	return Runner.DONE
+
+func enter_next_opening(next_stage: int) -> void:
+	stage = next_stage
+	if stage == 0:
+		map_id = "court"
+		actor.position = Vector2(520,465)
+		actor.facing = Vector2.DOWN
+		actor.cooldowns.clear()
+		actor.recover("hp",actor.profile.max.hp)
+	else:
+		var location: String = Opening.row(stage)[1]
+		if map_id != location:
+			map_id = location
+			actor.position = Vector2(474,499)
+	camera.position = actor.position
+
+func duel(state: Dictionary) -> int:
+	if not state.has("started") or combat.result == "defeat":
+		state.started = true
+		actor.recover("hp",actor.profile.max.hp)
+		for skill in ["star","ray","nova"]: combat.skills.unlock(actor,skill)
+		combat.templates["gareth"] = {"name":"加雷斯","role":"enemy","max":{"hp":15,"mp":0,"sp":40},"speed":104,"reach":44,"notice":600,"damage":6,"cooldown":1.2}
+		if not combat.start({"actor":"nerisya","enemy":"gareth","start":[665,463],"spawns":[[922,463]]}): return Runner.FAILED
+		set_control(true)
+		return Runner.PENDING
+	if combat.active: return Runner.PENDING
+	set_control(false)
+	actor.cooldowns.clear()
+	chime(1.55)
+	return Runner.DONE if combat.result == "victory" else Runner.FAILED
 
 func resolve_battle_dash(_origin: Vector2,target: Vector2,_assist: bool) -> Vector2:
 	return target.clamp(battle_bounds.position,battle_bounds.end-Vector2.ONE)
@@ -593,6 +699,18 @@ func activity(id: String,state: Dictionary,delta: float) -> int:
 			actor.facing = Vector2.LEFT
 			encounter_enemy_position = Vector2(maxf(813.0,actor.position.x-150.0),actor.position.y)
 		if id in ["ascend","vault","cast"]: chime(1.0)
+	if id == "cut_to_marco":
+		camera_override = true
+		focus = Vector2(780,420)
+		return Runner.DONE
+	if id == "terminal":
+		if not advance: return Runner.PENDING
+		mode = ""
+		advance = false
+		chime(1.45)
+		return Runner.DONE
+	if id == "rain" and direction().y >= 0: return Runner.PENDING
+	if id == "duel": return duel(state)
 	if id == "battle":
 		return street_battle(state)
 	var step := delta
@@ -712,6 +830,15 @@ func draw_departure() -> void:
 				marker(marks[id],not rule(id).is_empty())
 
 func _draw() -> void:
+	if screen in ["title","intro"] and opening_intro:
+		draw_texture_rect(Grounds.COURT,Rect2(Vector2.ZERO,Grounds.SIZE),false)
+		OpeningScene.birthday_table(self,Vector2(1020,447))
+		Art.draw_character(self,"nerisya",Vector2(945,437),Vector2.RIGHT)
+		Art.draw_character(self,"noa",Vector2(1110,448),Vector2.LEFT)
+		return
+	if stage < 0 and screen in ["play","pause"]:
+		OpeningScene.draw(self)
+		return
 	if stage >= Departure.FIRST and screen in ["play","pause"]:
 		draw_departure()
 		if mode == "nightfall": draw_rect(Rect2(Vector2.ZERO,Grounds.SIZE),Color(0.04,0.06,0.13,progress))

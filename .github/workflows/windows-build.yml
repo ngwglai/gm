@@ -70,45 +70,13 @@ jobs:
         shell: pwsh
         run: ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --path . --quit-after 5"
 
-      - name: Run phase two regression
-        timeout-minutes: 3
+      - name: Run regressions and play one save from B1 through E5
         shell: pwsh
         run: |
-          ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --path . -s tests/phase2.gd"
-          ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --path . res://tests/client_flow.tscn"
-
-      - name: Verify world maps and travel
-        timeout-minutes: 3
-        shell: pwsh
-        run: ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --path . res://tests/world_map.tscn"
-
-      - name: Verify daily gameplay
-        timeout-minutes: 3
-        shell: pwsh
-        run: ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --path . res://tests/daily.tscn"
-
-      - name: Run P0 core tests
-        timeout-minutes: 3
-        shell: pwsh
-        run: ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --path . res://tests/test_core.tscn"
-
-      - name: Play E2 and reload chapter checkpoints
-        shell: pwsh
-        run: |
-          ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --fixed-fps 120 --path . res://tests/volume1.tscn"
-          ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --fixed-fps 120 --path . res://tests/volume1.tscn -- --kite-first"
-
-      - name: Play E3 and reload each checkpoint
-        shell: pwsh
-        run: ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --fixed-fps 120 --path . res://tests/departure.tscn"
-
-      - name: Play E4 and reload visit checkpoints
-        shell: pwsh
-        run: ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --fixed-fps 120 --path . res://tests/visit.tscn"
-
-      - name: Play E5 and reload aftermath checkpoints
-        shell: pwsh
-        run: ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --fixed-fps 120 --path . res://tests/aftermath.tscn"
+          $engine = Join-Path $env:USERPROFILE "godot\Godot_v4.7.2-stable_win64.exe"
+          $env:PYTHONUTF8 = "1"
+          python tests/run.py --godot $engine
+          exit $LASTEXITCODE
 
       - name: Export Windows client
         shell: pwsh
@@ -123,21 +91,28 @@ jobs:
           $p = Start-Process .\build\GM.exe -ArgumentList "--headless --quit-after 12" -PassThru -Wait
           if ($p.ExitCode -ne 0) { throw "Exported client failed to start" }
 
-      - name: Package E5 portable client
+      - name: Package volume one portable client
         shell: pwsh
         run: |
-          Copy-Item build/GM.exe build/GM-E5.exe
-          Compress-Archive -LiteralPath build/GM-E5.exe -DestinationPath build/GM-E5-Windows-x64.zip -CompressionLevel Optimal -Force
-          if (-not (Test-Path "build\GM-E5-Windows-x64.zip")) { throw "Portable E5 package was not created" }
+          Copy-Item build/GM.exe build/GM-Volume1.exe
+          Compress-Archive -LiteralPath build/GM-Volume1.exe -DestinationPath build/GM-Volume1-Windows-x64.zip -CompressionLevel Optimal -Force
+          if (-not (Test-Path "build\GM-Volume1-Windows-x64.zip")) { throw "Volume one package was not created" }
 
-      - name: Verify packaged E5 portable client
+      - name: Verify packaged volume one portable client
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path build/portable-check | Out-Null
-          Expand-Archive -LiteralPath build/GM-E5-Windows-x64.zip -DestinationPath build/portable-check -Force
-          if (-not (Test-Path "build\portable-check\GM-E5.exe")) { throw "Portable E5 executable is missing from ZIP" }
-          $p = Start-Process .\build\portable-check\GM-E5.exe -ArgumentList "--headless --quit-after 12" -PassThru -Wait
-          if ($p.ExitCode -ne 0) { throw "Packaged E5 client failed to start" }
+          Expand-Archive -LiteralPath build/GM-Volume1-Windows-x64.zip -DestinationPath build/portable-check -Force
+          if (-not (Test-Path "build\portable-check\GM-Volume1.exe")) { throw "Volume one executable is missing from ZIP" }
+          $p = Start-Process .\build\portable-check\GM-Volume1.exe -ArgumentList "--headless --quit-after 12" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Packaged volume one client failed to start" }
+
+      - name: Launch the downloadable package from the chapter guide
+        shell: pwsh
+        run: |
+          Expand-Archive -LiteralPath docs/volume1/GM-Volume1-Windows-x64.zip -DestinationPath build/download-check
+          $p = Start-Process .\build\download-check\GM-Volume1.exe -ArgumentList "--headless --quit-after 12" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Chapter guide download failed to start" }
 
       - name: Upload Windows client
         uses: actions/upload-artifact@v4
@@ -147,10 +122,10 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Upload E5 portable package
+      - name: Upload volume one portable package
         uses: actions/upload-artifact@v4
         with:
-          name: GM-E5-Windows-x64
-          path: build/GM-E5-Windows-x64.zip
+          name: GM-Volume1-Windows-x64
+          path: build/GM-Volume1-Windows-x64.zip
           if-no-files-found: error
           retention-days: 7

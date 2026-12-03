@@ -13,6 +13,8 @@ SUITES = [
     ("Phase 2", ["-s", "tests/phase2.gd"]),
     ("World map", ["res://tests/world_map.tscn"]),
     ("Daily systems and client journey", ["res://tests/daily.tscn"]),
+    ("Opening journey", ["--fixed-fps", "120", "res://tests/opening.tscn"]),
+    ("Skip D3", ["--fixed-fps", "120", "res://tests/opening.tscn", "--", "--skip-rest"]),
     ("E2 journey", ["--fixed-fps", "120", "res://tests/volume1.tscn"]),
     ("E2 fresh process", ["--fixed-fps", "120", "res://tests/volume1.tscn", "--", "--restore-only"]),
     ("E2 discoveries", ["--fixed-fps", "120", "res://tests/volume1.tscn", "--", "--kite-first"]),
@@ -33,7 +35,7 @@ def main():
 
 def run_suites(godot, fixtures):
     for name, command in SUITES:
-        if name in ("E2 journey", "E2 fresh process", "E3 departure and checkpoint reloads", "E4 visit and checkpoint reloads", "E5 aftermath"):
+        if name in ("Opening journey", "E2 journey", "E2 fresh process", "E3 departure and checkpoint reloads", "E4 visit and checkpoint reloads", "E5 aftermath"):
             command = list(command)
             if "--" not in command:
                 command.append("--")

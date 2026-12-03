@@ -139,6 +139,7 @@ func checkpoint(n: int) -> void:
 		var sample := fixture_dir.path_join(str(n))
 		DirAccess.make_dir_recursive_absolute(sample)
 		var original := ProjectSettings.globalize_path("user://e2_test_"+str(OS.get_process_id())+"/volume1_e2.json")
+		if FileAccess.file_exists(fixture_dir.path_join("opening/volume1_e2.json")): original = fixture_dir.path_join("opening/volume1_e2.json")
 		check(DirAccess.copy_absolute(original,sample.path_join("volume1_e2.json"))==OK,"archive actual checkpoint "+str(n))
 		var expected := FileAccess.open(sample.path_join("expected.json"),FileAccess.WRITE)
 		expected.store_string(JSON.stringify(before))
@@ -167,8 +168,13 @@ func run() -> void:
 	spawn()
 	await ticks(8)
 	await capture("01-title")
-	button("从卷首开始")
-	button("走进小院")
+	if fixture_dir != "" and FileAccess.file_exists(fixture_dir.path_join("opening/volume1_e2.json")):
+		SaveManager.set_storage_directory_override(fixture_dir.path_join("opening"))
+		game.title()
+		button("继续上次旅程")
+	else:
+		game.choose("kite")
+		button("走进小院")
 	await ticks(4)
 	check(game.stage==0 and game.party.controlled=="nerisya","title and chapter intro")
 	if captures == "" and not alternate:
