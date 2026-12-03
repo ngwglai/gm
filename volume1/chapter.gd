@@ -407,6 +407,9 @@ func command(c: Dictionary, state: Dictionary, delta: float) -> int:
 		_: return Runner.FAILED
 	return Runner.DONE
 
+func resolve_battle_dash(_origin: Vector2,target: Vector2,_assist: bool) -> Vector2:
+	return target.clamp(battle_bounds.position,battle_bounds.end-Vector2.ONE)
+
 func start_street_battle(start_position: Vector2) -> bool:
 	for skill in ["strike","rush","sweep"]:
 		if not combat.skills.unlock(party.actors.noa,skill):
@@ -414,6 +417,7 @@ func start_street_battle(start_position: Vector2) -> bool:
 	var left := maxf(813.0,start_position.x-260.0)
 	var right := minf(1460.0,start_position.x+260.0)
 	battle_bounds = Rect2(left,345.0,maxf(80.0,right-left),100.0)
+	combat.skills.dash_resolver = Callable(self,"resolve_battle_dash")
 	var enemy_x := maxf(left+70.0,start_position.x-150.0)
 	encounter_enemy_position = Vector2(enemy_x,clampf(start_position.y,360.0,430.0))
 	var spec := {
@@ -429,10 +433,14 @@ func start_street_battle(start_position: Vector2) -> bool:
 	return true
 
 func street_battle(state: Dictionary) -> int:
+	var battle_start: Vector2 = actor.position
 	if not state.has("battle_initialized"):
 		state.battle_initialized = true
 		state.battle_start = actor.position
-		var battle_start: Vector2 = state.battle_start
+	else:
+		battle_start = state.battle_start
+	if not state.has("battle_started"):
+		state.battle_started = true
 		if not start_street_battle(battle_start):
 			return Runner.FAILED
 		notify("保护好风筝和修理材料！")
@@ -440,7 +448,6 @@ func street_battle(state: Dictionary) -> int:
 	if combat.active:
 		return Runner.PENDING
 	if combat.result == "defeat":
-		var battle_start: Vector2 = state.battle_start
 		actor.recover("hp",actor.profile.max.hp)
 		actor.cooldowns.clear()
 		actor.position = battle_start
