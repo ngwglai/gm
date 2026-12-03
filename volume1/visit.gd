@@ -37,11 +37,12 @@ static func events() -> Dictionary:
 		[["marco","那我就送到门口了，陛下。"]],
 		[["noa","快到家了。宫门那边已经点灯了。"]]
 	]
-	var destinations := {"visit_depart":"street","visit_arrive":"manor","visit_aside":"bedroom","visit_leave_box":"manor","visit_return":"street","visit_evening":"quarters"}
+	var destinations := {"visit_depart":"street","visit_aside":"bedroom","visit_leave_box":"manor","visit_return":"street","visit_evening":"quarters"}
 	var result := {}
 	for i in STEPS.size():
 		var id: String = STEPS[i][2]
 		var commands := []
+		if id == "visit_arrive": commands.append({"op":"SceneChange","id":"manor"})
 		for line in dialogue[i]: commands.append(Story.talk(line[0],line[1]))
 		if id == "visit_gift": commands.append(Story.action("take_box"))
 		if id == "visit_leave_box": commands.append(Story.action("put_box"))
@@ -64,6 +65,9 @@ static func residents(stage: int, map: String, companion: Vector2) -> Dictionary
 	if map == "street" and stage < COMPLETE: people.nerisya = companion
 	if map == "manor":
 		if stage == COMPLETE: people.erase("marco")
+		elif stage == START+4:
+			people.marco = Vector2(530,440)
+			people.nerisya = Vector2(458,482)
 		else: people.nerisya = Vector2(890,425)
 	return people
 
