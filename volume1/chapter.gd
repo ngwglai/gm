@@ -307,7 +307,10 @@ func _physics_process(delta: float) -> void:
 func refresh() -> void:
 	ui.banner.text = "%s　 /　 %s%s" % ["宫苑小院" if map_id == "court" else "街口",Story.NAMES[party.controlled],"　✧ 强化中" if party.controlled == "noa" and empowered() else ""]
 	ui.objective.text = Story.GOALS[stage]
-	ui.caption.text = "F5 保存　　Esc 旅途手记"
+	var cargo := ""
+	if stage >= 6: cargo = "破损风筝 · 竹条和线束　　 "
+	elif stage >= 4: cargo = "破损风筝　　 "
+	ui.caption.text = cargo+"F5 保存　　Esc 旅途手记"
 	target = nearest()
 	if speaking: ui.hint.text = "E　继续交谈"
 	elif mode != "": ui.hint.text = {"ascend":"按住 ↑ 或 W 攀向树枝","pluck":"E　伸手取下风筝","descend":"按住 ↓ 或 S 沿枝落地","vault":"按住 ↑ 或 W 蹬墙翻越","dig":"小狗用鼻尖推拢泥土……","cast":"强化魔法正在传递……","block":"一道人影拦住了归路……"}.get(mode,"")
@@ -350,6 +353,8 @@ func activity(id: String,state: Dictionary,delta: float) -> int:
 		mode = id
 		progress = 0
 		advance = false
+		if id == "block":
+			actor.facing = Vector2.LEFT
 		if id in ["ascend","vault","cast"]: chime(1.0)
 	var step := delta
 	match id:
@@ -365,6 +370,7 @@ func activity(id: String,state: Dictionary,delta: float) -> int:
 	state.elapsed += step
 	progress = clampf(state.elapsed / (1.45 if id in ["ascend","descend","vault"] else 0.85),0,1)
 	match id:
+		"block": actor.position = state.start.lerp(state.start+Vector2(12,0),progress)
 		"ascend": actor.position = state.start.lerp(Grounds.BRANCH,progress)
 		"descend": actor.position = state.start.lerp(Grounds.TRUNK+Vector2(0,20),progress)
 		"vault": actor.position = state.start.lerp(Grounds.LANDING,progress) - Vector2(0,95*sin(PI*progress))
@@ -407,6 +413,12 @@ func draw_person(id: String) -> void:
 		moving = true
 	var frame := 1 + int(clock * 9) % 2 if moving else 0
 	Art.draw_character(self,id,at-Vector2(0,17),person.facing,frame)
+	if id == "noa" and (plucked or stage in range(4,11)):
+		var grip := at + Vector2(14,-17)
+		draw_colored_polygon(PackedVector2Array([grip+Vector2(0,-10),grip+Vector2(10,0),grip+Vector2(1,7),grip+Vector2(-6,-2)]),Color("#bd5140"))
+		draw_line(grip+Vector2(-3,-9),grip+Vector2(3,9),Color("#f6d995"),1.8,true)
+		if stage >= 6:
+			draw_line(grip+Vector2(1,-12),grip+Vector2(7,7),Color("#ceb67a"),2.3,true)
 	if screen == "play" and (mode == "cast" and id == "noa" or id == "noa" and mode in ["ascend","vault"]):
 		for i in 9:
 			var angle := clock*2 + i*TAU/9
@@ -441,7 +453,10 @@ func _draw() -> void:
 	else:
 		prop(MERCHANT,Grounds.STALL-Vector2(0,15 if stage >= 7 else 0),80)
 		if runner.active == "ambush" or stage == 7:
-			prop(STRANGER,Vector2(790,391),89)
+			var block_at := Vector2(790,391)
+			if mode == "block":
+				block_at = block_at.lerp(block_at+Vector2(-65,-15),1-progress)
+			prop(STRANGER,block_at,89)
 		draw_person(party.controlled)
 	if screen == "play" and not speaking and mode == "":
 		var marks := points()
