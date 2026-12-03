@@ -1,5 +1,6 @@
 extends Node2D
 
+const Aftermath = preload("res://volume1/aftermath.gd")
 const Visit = preload("res://volume1/visit.gd")
 const Departure = preload("res://volume1/departure.gd")
 const Room = preload("res://volume1/departure_room.gd")
@@ -42,6 +43,7 @@ var actor:
 func _ready() -> void:
 	runner.catalog.merge(Departure.events())
 	runner.catalog.merge(Visit.events())
+	runner.catalog.merge(Aftermath.events())
 	add_child(camera)
 	camera.zoom = Vector2.ONE * 1.13
 	camera.limit_left = 0
@@ -88,7 +90,10 @@ func saved_chapter() -> Dictionary:
 	if not s.has_all(["stage","map","party","clues"]): return {}
 	var e3: bool = s.get("chapter") == "v1.e3"
 	var e4: bool = s.get("chapter") == "v1.e4"
-	if e4:
+	var e5: bool = s.get("chapter") == "v1.e5"
+	if e5:
+		if int(s.stage) <= Aftermath.START or int(s.stage) > Aftermath.COMPLETE or s.map not in ["quarters","manor","street"]: return {}
+	elif e4:
 		if not Visit.valid_map(int(s.stage),s.map): return {}
 	elif e3:
 		if not Departure.valid_map(int(s.stage),s.map): return {}
@@ -100,7 +105,7 @@ func saved_chapter() -> Dictionary:
 		if not saved is Dictionary or not saved.has_all(["pos","face","pools","present","seated","skills","cooldowns"]): return {}
 		if not preload("res://systems/command_schema.gd").pair(saved.pos) or not preload("res://systems/command_schema.gd").pair(saved.face): return {}
 		if not saved.pools is Dictionary or not saved.skills is Array or not saved.cooldowns is Dictionary: return {}
-	var expected := "noa" if e3 or e4 or int(s.stage) in range(3,10) else "nerisya"
+	var expected := "noa" if e3 or e4 or e5 or int(s.stage) in range(3,10) else "nerisya"
 	if s.party.control != expected or s.party.camera != expected or s.party.view != expected: return {}
 	return s
 
@@ -155,7 +160,7 @@ func completion() -> void:
 	ui.menu("第一卷　 /　 章节完成","挂在树上的风筝","奈莉茜给了她一份力气。取回风筝、抱紧材料翻过矮墙的，都是诺娅自己。",{"departure":"下一章 · 艾琳出走","review":"重访宫苑","new":"重新游玩本章","title":"返回标题"})
 
 func snapshot() -> Dictionary:
-	return {"chapter":"v1.e4" if stage > Visit.START else "v1.e3" if stage >= Departure.FIRST else "v1.e2","stage":stage,"map":map_id,"party":party.snapshot(),"clues":clues.duplicate(true)}
+	return {"chapter":"v1.e5" if stage > Aftermath.START else "v1.e4" if stage > Visit.START else "v1.e3" if stage >= Departure.FIRST else "v1.e2","stage":stage,"map":map_id,"party":party.snapshot(),"clues":clues.duplicate(true)}
 
 func restore(s: Dictionary) -> void:
 	clear_motion()
@@ -216,7 +221,16 @@ func change_map(id: String) -> void:
 	camera.position = actor.position
 	chime(0.8)
 
+func residents() -> Dictionary:
+	if stage >= Aftermath.START: return Aftermath.residents(stage,map_id)
+	if stage > Visit.START: return Visit.residents(stage,map_id,party.actors.nerisya.position)
+	return Departure.residents(stage,map_id,actor.position)
+
 func points() -> Dictionary:
+	if stage >= Aftermath.START:
+		var marks := Visit.points(Visit.COMPLETE,map_id,Vector2.ZERO)
+		marks.merge(residents(),true)
+		return marks
 	if stage > Visit.START: return Visit.points(stage,map_id,party.actors.nerisya.position)
 	if stage >= Departure.FIRST: return Departure.points(stage,map_id,actor.position)
 	if map_id == "street":
@@ -242,6 +256,10 @@ func nearest() -> String:
 	return best
 
 func rule(id: String) -> Array:
+	if stage >= Aftermath.START and stage < Aftermath.COMPLETE:
+		var step: Array = Aftermath.STEPS[stage-Aftermath.START]
+		if map_id == step[0] and id == step[1]:
+			return [id,stage,"noa",step[3],step[2]]
 	if stage >= Visit.START and stage < Visit.COMPLETE:
 		var step: Array = Visit.STEPS[stage-Visit.START]
 		if map_id == step[0] and id == step[1]:
@@ -268,9 +286,10 @@ func interact() -> void:
 		runner.start(row[4])
 		return
 	if stage >= Departure.FIRST:
-		if stage in [Departure.COMPLETE,Visit.COMPLETE] and id in ["gate","door"]:
+		if (stage == Departure.COMPLETE or stage >= Aftermath.START) and id in ["gate","door"]:
 			change_map(("quarters" if id == "gate" else "manor") if map_id == "street" else "street")
 			save_game()
+		elif stage >= Aftermath.START: notify(Aftermath.REMARKS.get(id,Departure.SMALL_TALK.get(id,"门外安静了下来。")))
 		else: notify(Visit.REMARKS.get(id,Departure.SMALL_TALK.get(id,"先把手边的事办好。")) if stage > Visit.START else Departure.SMALL_TALK[id])
 		return
 	var message := ""
@@ -358,8 +377,7 @@ func walk(delta: float) -> void:
 	if stage >= Departure.FIRST:
 		var allowed := Grounds.can_walk(map_id,next,stage) if map_id == "street" else Rect2(215,330,1095,248).has_point(next)
 		if allowed and stage > Visit.START:
-			var residents := Visit.residents(stage,map_id,party.actors.nerisya.position)
-			for at in residents.values():
+			for at in residents().values():
 				if next.distance_to(at) < 25 and next.distance_to(at) < actor.position.distance_to(at):
 					allowed = false
 					break
@@ -432,7 +450,10 @@ func refresh() -> void:
 		return
 	if stage >= Departure.FIRST:
 		ui.banner.text = "第一卷 · 艾琳出走　 /　"+str(Departure.PLACES.get(map_id,""))
-		if stage > Visit.START:
+		if stage >= Aftermath.START:
+			ui.banner.text = "第一卷 · 舆论收尾　 /　"+str(Departure.PLACES.get(map_id,""))
+			ui.objective.text = "舆论收尾 · 自由探索" if stage == Aftermath.COMPLETE else Aftermath.STEPS[stage-Aftermath.START][3]
+		elif stage > Visit.START:
 			ui.banner.text = "第一卷 · 访问　 /　"+str(Departure.PLACES.get(map_id,Visit.EXTRA.get(map_id,"")))
 			ui.objective.text = "访问结束 · 自由探索" if stage == Visit.COMPLETE else Visit.STEPS[stage-Visit.START][3]
 		elif stage == Visit.START: ui.objective.text = "自由探索 · 去王宫找奈莉茜谈谈"
@@ -441,7 +462,7 @@ func refresh() -> void:
 		target = nearest()
 		if speaking: ui.hint.text = "E　继续交谈"
 		elif notice_time > 0: ui.hint.text = notice
-		elif target != "": ui.hint.text = "E　"+str(Departure.NAMES.get(target,Visit.EXTRA.get(target,target)))
+		elif target != "": ui.hint.text = "E　"+str(Departure.NAMES.get(target,Visit.EXTRA.get(target,Aftermath.NAMES.get(target,target))))
 		else: ui.hint.text = "方向键 / WASD　移动　　 E　调查或交谈"
 		return
 	ui.banner.text = "%s　 /　 %s%s" % ["宫苑小院" if map_id == "court" else "街口",Story.NAMES[party.controlled],"　✧ 强化中" if party.controlled == "noa" and empowered() else ""]
@@ -470,7 +491,7 @@ func command(c: Dictionary, state: Dictionary, delta: float) -> int:
 					var people := points()
 					if people.has(c.actor): actor.facing = actor.position.direction_to(people[c.actor])
 				advance = false
-				ui.dialogue(c.actor,Story.NAMES.get(c.actor,Departure.NAMES.get(c.actor,"")),c.id)
+				ui.dialogue(c.actor,Story.NAMES.get(c.actor,Departure.NAMES.get(c.actor,Aftermath.NAMES.get(c.actor,""))),c.id)
 			if not advance: return Runner.PENDING
 			advance = false
 			speaking = false
@@ -490,6 +511,14 @@ func command(c: Dictionary, state: Dictionary, delta: float) -> int:
 				clues.marco_dead = true
 				clues.e4_complete = true
 				clues.e5_ready = true
+			match stage:
+				Aftermath.START+1: clues.nerisya_announced_accident = true
+				Aftermath.START+3: clues.livia_suspects = true
+				Aftermath.START+4: clues.nerisya_deflected_question = true
+				Aftermath.START+5: clues.roland_uneasy = true
+				Aftermath.COMPLETE:
+					clues.roland_accepts_result = true
+					clues.e5_complete = true
 			if stage == 3: party.actors.noa.skills.append("e2_strength")
 			if stage == 11: party.actors.noa.skills.erase("e2_strength")
 		_: return Runner.FAILED
@@ -659,7 +688,7 @@ func draw_departure() -> void:
 		draw_texture_rect(Room.RUG,Rect2(1150,311,105,45),false)
 	if map_id == "bedroom":
 		draw_texture_rect(Room.BED,Rect2(1030,211,110,116),false)
-	var people := Visit.residents(stage,map_id,party.actors.nerisya.position) if stage > Visit.START else Departure.residents(stage,map_id,actor.position)
+	var people := residents()
 	people.noa = actor.position
 	var ids := people.keys()
 	ids.sort_custom(func(a,b): return people[a].y < people[b].y)
@@ -672,7 +701,9 @@ func draw_departure() -> void:
 			if stage > Visit.START:
 				facing = at.direction_to(actor.position)
 				if map_id == "manor" and id == "nerisya": facing = at.direction_to(people.marco)
-				if map_id == "street": facing = party.actors.nerisya.facing
+				if stage >= Aftermath.START and speaking and id == "livia" and people.has("nerisya"): facing = at.direction_to(people.nerisya)
+				if stage >= Aftermath.START and speaking and id == "nerisya": facing = at.direction_to(people.roland if stage == Aftermath.COMPLETE-1 else people.livia)
+				if map_id == "street" and stage < Aftermath.START: facing = party.actors.nerisya.facing
 			Art.draw_character(self,id,at-Vector2(0,17),facing)
 	if not speaking:
 		var marks := points()
