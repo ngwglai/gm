@@ -22,8 +22,8 @@
 
 Windows 原生 CI 的 [本次运行记录](https://github.com/ngwglai/gm/actions/runs/47026520697) 显示导入、启动、Phase 2、世界地图、日常、P0、两条 E2 路线、Windows 导出与客户端启动全部成功。两条 E2 路线各通过 92 项断言。CI 另外生成了 [战斗版 Windows x64 便携 ZIP](https://github.com/ngwglai/gm/actions/runs/47026520697/artifacts/15682031630)；后续工作流也会从 ZIP 解压并启动其中的 EXE，验证交付包本身。
 
-- [本地完整回归日志](test-results.txt)
-- [交付 EXE 内嵌包实跑日志](pack-results.txt)
+- [旧版完整回归日志（街口战斗前）](test-results.txt)
+- [旧版便携包实跑日志（街口战斗前）](pack-results.txt)
 - [Windows 构建和原生启动记录](https://github.com/ngwglai/gm/actions/runs/47026520697)
 - [战斗版 Windows x64 便携包](https://github.com/ngwglai/gm/actions/runs/47026520697/artifacts/15682031630)
 
