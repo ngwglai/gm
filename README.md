@@ -2,9 +2,15 @@
 
 基于小说世界观开发的 2D、多主角、剧情驱动探索 RPG。正式世界、第二阶段排练厅和 P0 原型均可游玩。
 
+## 第一卷 · 艾琳出走
+
+默认主场景从 E2《风筝与袭击》开始。在 E2 结算页选择「下一章 · 艾琳出走」，或从标题继续已有通关档。E3 结束后可自由探索王宫，经街口重访马尔科宅邸。
+
+[卷一玩法](docs/volume1/README.md) · [E3 测试报告](docs/volume1/TEST-REPORT.md#e3-艾琳出走) · [实机截图](docs/volume1/screens/e3)
+
 ## 第三阶段 · 正式世界日常
 
-新游戏从四合院卧室开始。靠近丽薇雅按 E，沿左上角目标完成早餐、接单、骑士团换人训练、孤儿院交付和次日休息。J 打开任务手帐，F1 进入原测试环境。
+从卷一标题选择「进入既有王都世界」，进入正式世界日常。靠近丽薇雅按 E，沿左上角目标完成早餐、接单、骑士团换人训练、孤儿院交付和次日休息。J 打开任务手帐，F1 进入原测试环境。
 
 [下载 Windows x64 客户端](https://raw.githubusercontent.com/ngwglai/gm/e78c34508e03762f93d77366f26dde33f472ca2c/GM-Windows-x64.zip) · [玩法与架构](docs/world-daily-v3/README.md) · [数据接口](docs/world-daily-v3/API.md) · [验收报告与运行截图](docs/world-daily-v3/ACCEPTANCE.md)
 
