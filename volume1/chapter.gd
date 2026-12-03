@@ -29,7 +29,6 @@ var notice := ""
 var notice_time := 0.0
 var target := ""
 var last_saved := true
-var after_pause := ""
 var actor:
 	get: return party.actors[party.controlled]
 
@@ -68,10 +67,25 @@ func clear_motion() -> void:
 	velocity = Vector2.ZERO
 	ui.dialog_box.hide()
 
+func saved_chapter() -> Dictionary:
+	var s := SaveManager.load_volume1()
+	if s.get("chapter") != "v1.e2" or not s.has_all(["stage","map","party","clues"]): return {}
+	if int(s.stage) < 0 or int(s.stage) >= Story.GOALS.size() or not s.map in ["court","street"]: return {}
+	if not s.party is Dictionary or not s.party.has_all(["actors","view","control","camera","passenger","pusher","input"]): return {}
+	if not s.clues is Dictionary or not s.party.actors is Dictionary: return {}
+	for id in party.actors:
+		var saved: Variant = s.party.actors.get(id)
+		if not saved is Dictionary or not saved.has_all(["pos","face","pools","present","seated","skills","cooldowns"]): return {}
+		if not preload("res://systems/command_schema.gd").pair(saved.pos) or not preload("res://systems/command_schema.gd").pair(saved.face): return {}
+		if not saved.pools is Dictionary or not saved.skills is Array or not saved.cooldowns is Dictionary: return {}
+	var expected := "noa" if int(s.stage) in range(3,10) else "nerisya"
+	if s.party.control != expected or s.party.camera != expected or s.party.view != expected: return {}
+	return s
+
 func title() -> void:
 	screen = "title"
 	var choices := {}
-	if not SaveManager.load_volume1().is_empty(): choices["continue"] = "继续上次旅程"
+	if not saved_chapter().is_empty(): choices["continue"] = "继续上次旅程"
 	choices["new"] = "从卷首开始"
 	choices["world"] = "进入既有王都世界"
 	ui.menu("阿尔维恩王国　 /　 第一卷", "挂在树上的风筝","宫苑里起风了。诺娅还握着线轴，却怎么也收不回最后一截线。",choices)
@@ -88,7 +102,11 @@ func choose(id: String) -> void:
 			play()
 			save_game()
 		"continue":
-			restore(SaveManager.load_volume1())
+			var saved := saved_chapter()
+			if saved.is_empty():
+				title()
+				return
+			restore(saved)
 			if stage == 11: completion()
 			else: play()
 		"resume": play()
@@ -251,18 +269,37 @@ func walk(delta: float) -> void:
 	velocity = velocity.move_toward(input*speed,delta*(1350 if input == Vector2.ZERO else 980))
 	var next: Vector2 = actor.position + velocity*delta
 	var other = party.actors.noa if party.controlled == "nerisya" else party.actors.nerisya
-	if Grounds.can_walk(map_id,next,stage) and (map_id != "court" or next.distance_to(other.position) >= 28) and (map_id != "street" or next.distance_to(Grounds.STALL) >= 22):
+	var clear := Grounds.can_walk(map_id,next,stage)
+	if map_id == "court":
+		clear = clear and next.distance_to(other.position) >= 28
+		if stage >= 10: clear = clear and next.distance_to(Grounds.DOG) >= 27
+	else:
+		clear = clear and next.distance_to(Grounds.STALL) >= 22
+	if clear:
 		actor.position = next
 	else: velocity = Vector2.ZERO
 	if stage == 6 and map_id == "street" and actor.position.distance_to(Grounds.STALL) > 105:
 		runner.start("ambush")
+
+# Walk back along the open path while Noa is busy. The same position persists off camera.
+func return_to_arcade(delta: float) -> void:
+	if stage < 3 or stage >= 10: return
+	var mage = party.actors.nerisya
+	var goal := Vector2(508,539)
+	var next: Vector2 = mage.position.move_toward(goal,delta*70)
+	if map_id == "court" and next.distance_to(party.actors.noa.position) < 31: return
+	if Grounds.can_walk("court",next,stage):
+		if mage.position.distance_to(next)>0.01: mage.facing = mage.position.direction_to(next)
+		mage.position = next
 
 func _physics_process(delta: float) -> void:
 	clock += delta
 	if screen == "play":
 		notice_time -= delta
 		if runner.active != "": runner.tick(delta)
-		elif party.input_enabled: walk(delta)
+		elif party.input_enabled:
+			walk(delta)
+			return_to_arcade(delta)
 		camera.position = camera.position.lerp(focus if camera_override else actor.position,1-exp(-6*delta))
 		refresh()
 	queue_redraw()
@@ -340,7 +377,12 @@ func finished(_id: String,outcome: String) -> void:
 	clear_motion()
 	if outcome == "complete":
 		save_game()
+		if last_saved and _id in ["strengthen","return"]:
+			notify("交接完成　·　现在操作"+Story.NAMES[party.controlled])
 		if stage == 11: completion()
+
+func _exit_tree() -> void:
+	sound.stop()
 
 func chime(pitch: float) -> void:
 	sound.stream = preload("res://volume1/art/chime.wav")
@@ -361,6 +403,8 @@ func draw_person(id: String) -> void:
 	draw_circle(Vector2.ZERO,23,Color("#24333262"))
 	draw_set_transform(Vector2.ZERO)
 	var moving := id == party.controlled and (velocity.length() > 5 or mode in ["ascend","descend","vault"])
+	if id == "nerisya" and stage in range(3,10) and runner.active == "" and person.position.distance_to(Vector2(508,539)) > 1:
+		moving = true
 	var frame := 1 + int(clock * 9) % 2 if moving else 0
 	Art.draw_character(self,id,at-Vector2(0,17),person.facing,frame)
 	if screen == "play" and (mode == "cast" and id == "noa" or id == "noa" and mode in ["ascend","vault"]):

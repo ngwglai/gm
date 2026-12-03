@@ -44,6 +44,10 @@ func line(parent: Control, at: Vector2, dims: Vector2, size_px: int, color: Colo
 	return label
 
 func _ready() -> void:
+	var font_theme := Theme.new()
+	font_theme.default_font = preload("res://volume1/art/chapter-ui.otf")
+	hud.theme = font_theme
+	overlay.theme = font_theme
 	add_child(hud)
 	var info := box(hud,Vector2(24,22),Vector2(520,76),Color("#152a30ef"))
 	banner = line(info,Vector2(16,4),Vector2(490,28),16,GOLD)

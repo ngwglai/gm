@@ -81,7 +81,7 @@ func run() -> void:
 		if arg.begins_with("--captures="):
 			captures = arg.trim_prefix("--captures=")
 	SaveManager.set_storage_directory_override("user://world_map_tests")
-	world = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
+	world = load("res://world/world.tscn").instantiate()
 	add_child(world)
 	var party = world.session.party
 	var actor = party.actors.nerisya

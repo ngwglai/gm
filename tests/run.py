@@ -12,6 +12,8 @@ SUITES = [
     ("Phase 2", ["-s", "tests/phase2.gd"]),
     ("World map", ["res://tests/world_map.tscn"]),
     ("Daily systems and client journey", ["res://tests/daily.tscn"]),
+    ("E2 journey", ["--fixed-fps", "120", "res://tests/volume1.tscn"]),
+    ("E2 discoveries", ["--fixed-fps", "120", "res://tests/volume1.tscn", "--", "--kite-first"]),
     ("Client input", ["res://tests/client_flow.tscn"]),
 ]
 

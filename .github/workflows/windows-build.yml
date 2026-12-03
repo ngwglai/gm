@@ -7,6 +7,7 @@ on:
       - phase2/story-runtime
       - feature/world-map-v1
       - feature/world-daily-v3
+      - feature/volume1-vertical-slice
     paths:
       - "project.godot"
       - "export_presets.cfg"
@@ -17,6 +18,7 @@ on:
       - "tests/**"
       - "world/**"
       - "systems/**"
+      - "volume1/**"
       - "docs/world-map-v1/**"
       - ".github/workflows/**"
   pull_request:
@@ -30,6 +32,7 @@ on:
       - "tests/**"
       - "world/**"
       - "systems/**"
+      - "volume1/**"
       - "docs/world-map-v1/**"
       - ".github/workflows/**"
   workflow_dispatch:
@@ -88,6 +91,12 @@ jobs:
         timeout-minutes: 3
         shell: pwsh
         run: ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --path . res://tests/test_core.tscn"
+
+      - name: Play E2 and reload chapter checkpoints
+        shell: pwsh
+        run: |
+          ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --fixed-fps 120 --path . res://tests/volume1.tscn"
+          ./scripts/ci/invoke-godot.ps1 -Arguments "--headless --fixed-fps 120 --path . res://tests/volume1.tscn -- --kite-first"
 
       - name: Export Windows client
         shell: pwsh
