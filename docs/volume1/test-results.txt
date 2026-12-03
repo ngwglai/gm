@@ -1,0 +1,508 @@
+Import
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Project initialization (5 steps)
+[   0% ] first_scan_filesystem | Scanning file structure...
+[  16% ] first_scan_filesystem | Loading global class names...
+[  33% ] first_scan_filesystem | Verifying GDExtensions...
+[  50% ] first_scan_filesystem | Creating autoload scripts...
+[  66% ] first_scan_filesystem | Initializing plugins...
+[  83% ] first_scan_filesystem | Starting file scan...
+[ DONE ] first_scan_filesystem
+
+[   0% ] update_scripts_classes | Started Registering global classes... (2 steps)
+[   0% ] update_scripts_classes |
+[  33% ] update_scripts_classes |
+[ DONE ] update_scripts_classes
+
+[   0% ] loading_editor_layout | Started Loading editor (5 steps)
+[   0% ] loading_editor_layout | Loading editor layout...
+[  16% ] loading_editor_layout | Loading docks...
+[ DONE ] loading_editor_layout
+
+
+Startup
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+
+P0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS: bedroom spawn point
+PASS: bedroom caretaker interactable
+PASS: bedroom patient interactable
+PASS: player detects nearest NPC
+PASS: corridor bedroom entrance spawn
+PASS: corridor gallery entrance spawn
+PASS: gallery corridor entrance spawn
+PASS: door emits map transition request
+PASS: door targets connected corridor
+PASS: main scene changes from bedroom to corridor
+PASS: corridor transition uses correct spawn
+PASS: corridor connects to gallery
+PASS: gallery transition uses correct spawn
+PASS: gallery returns to corridor
+PASS: main scene restores saved player position
+PASS: main scene restores story flags
+PASS: Noa reference portrait imported
+PASS: Livia reference portrait imported
+PASS: Nerisya reference portrait imported
+PASS: Noa sprite atlas imported
+PASS: Livia sprite atlas imported
+PASS: Nerisya sprite atlas imported
+PASS: Noa Image2.6 sprite imported
+PASS: Livia Image2.6 sprite imported
+PASS: Nerisya Image2.6 sprite imported
+PASS: Image2.6 dialogue portrait atlas imported
+PASS: Noa Image2.6 atlas dimensions
+PASS: Nerisya Image2.6 portrait crop
+PASS: save slot 3
+PASS: load map id
+PASS: load player position
+PASS: remove test save
+PASS: write autosave
+PASS: read autosave story flags
+PASS: start data-driven dialogue
+PASS: dialogue active state
+PASS: dialogue speaker
+PASS: dialogue choices
+PASS: choice sets story flag
+PASS: choice branches to next dialogue
+PASS: care interaction sets water flag
+PASS: NPC dialogue changes after story flag
+PASS: start conditional dialogue
+PASS: flag-gated choice is available after water delivery
+PASS: completed story hides the conditional corridor choice
+P0 core tests passed.
+
+Phase 2
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS Image2.6 Noa sprite imported
+PASS Image2.6 Livia sprite imported
+PASS Image2.6 Nerisya sprite imported
+PASS Image2.6 portrait atlas imported
+PASS noa uses the 2x2 chibi atlas
+PASS noa dialogue portrait crop
+PASS livia uses the 2x2 chibi atlas
+PASS livia dialogue portrait crop
+PASS nerisya uses the 2x2 chibi atlas
+PASS nerisya dialogue portrait crop
+PASS narrator has no character portrait
+PASS Image2.6 front view mapping
+PASS Image2.6 left view mapping
+PASS Image2.6 right view mapping
+PASS Image2.6 back view mapping
+PASS fixed roles
+PASS unlimited MP
+PASS unlimited SP
+PASS finite independent pools
+PASS shield defense
+PASS wheelchair interaction
+PASS pusher alone pays discounted SP
+PASS paired movement
+PASS aura regeneration
+PASS outside aura
+PASS independent perspective
+PASS dialogue, move and camera overlap
+PASS interruption freezes progress
+PASS sequential speakers and control restoration
+PASS failed call rolls back
+PASS civilian cannot enter combat or learn attacks
+PASS star cast while moving and cooldown
+PASS star hit resolution
+PASS ray cast while moving and cooldown
+PASS ray hit resolution
+PASS fan cast while moving and cooldown
+PASS fan hit resolution
+PASS nova cast while moving and cooldown
+PASS nova hit resolution
+PASS rush cast while moving and cooldown
+PASS rush hit resolution
+PASS sprint cast while moving and cooldown
+PASS sprint hit resolution
+PASS strike cast while moving and cooldown
+PASS strike hit resolution
+PASS sweep cast while moving and cooldown
+PASS sweep hit resolution
+PASS AI pursuit
+PASS AI active attack
+PASS enemy death and result
+PASS skill pays declared finite pool
+PASS insufficient pool rejects cast without cooldown
+PASS ray excludes out-of-range target
+PASS fan excludes out-of-range target
+PASS strike excludes out-of-range target
+PASS rush excludes out-of-range target
+PASS nova excludes out-of-range target
+PASS dialogue to active battle and debrief
+PASS story returns to Nerisya
+PASS write isolated phase2 save
+PASS restore flags positions and result from disk
+PASS authored wheelchair sequence
+PASS explicit cancellation restores pair and input
+PASS active save restarts authored event boundary
+PASS malformed command recovers
+PASS object spawn
+PASS timed wait and despawn
+PASS parallel child events synchronize on flag
+PASS defeat follows retreat branch and recovers
+PASS corridor zone enters multi-actor event
+PASS completed zone does not repeat
+PASS damaged save preserves live session
+Phase 2 checks: 72 failures: 0
+
+World map
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS new daily starts at home
+PASS launch continuous city
+PASS four city doors
+PASS continuous route to palace.south
+PASS interact outside palace.south
+PASS enter palace.south
+PASS inside spawn and facing palace.south
+PASS character resources and flag palace.south
+PASS all rooms reachable palace.south
+PASS indoor wall blocks the foot collider palace.south
+PASS save interior palace.south
+PASS interact inside palace.south
+PASS interior camera bounds palace.south
+PASS return spawn and facing palace.south
+PASS restore saved interior palace.south
+PASS save exterior palace.south
+PASS restore exterior palace.south
+PASS building stops long movement palace.south
+PASS continuous route to courtyard.south
+PASS interact outside courtyard.south
+PASS enter courtyard.south
+PASS inside spawn and facing courtyard.south
+PASS character resources and flag courtyard.south
+PASS all rooms reachable courtyard.south
+PASS indoor wall blocks the foot collider courtyard.south
+PASS save interior courtyard.south
+PASS interact inside courtyard.south
+PASS interior camera bounds courtyard.south
+PASS return spawn and facing courtyard.south
+PASS restore saved interior courtyard.south
+PASS save exterior courtyard.south
+PASS restore exterior courtyard.south
+PASS building stops long movement courtyard.south
+PASS continuous route to knights.south
+PASS interact outside knights.south
+PASS enter knights.south
+PASS inside spawn and facing knights.south
+PASS character resources and flag knights.south
+PASS all rooms reachable knights.south
+PASS indoor wall blocks the foot collider knights.south
+PASS save interior knights.south
+PASS interact inside knights.south
+PASS interior camera bounds knights.south
+PASS return spawn and facing knights.south
+PASS restore saved interior knights.south
+PASS save exterior knights.south
+PASS restore exterior knights.south
+PASS building stops long movement knights.south
+PASS continuous route to orphanage.south
+PASS interact outside orphanage.south
+PASS enter orphanage.south
+PASS inside spawn and facing orphanage.south
+PASS character resources and flag orphanage.south
+PASS all rooms reachable orphanage.south
+PASS indoor wall blocks the foot collider orphanage.south
+PASS save interior orphanage.south
+PASS interact inside orphanage.south
+PASS interior camera bounds orphanage.south
+PASS return spawn and facing orphanage.south
+PASS restore saved interior orphanage.south
+PASS save exterior orphanage.south
+PASS restore exterior orphanage.south
+PASS building stops long movement orphanage.south
+PASS area event through Event Runner
+PASS city camera bounds
+PASS wheelchair attachment
+PASS wheelchair and helper stop together at boundary
+PASS E uses the exterior door
+PASS E uses the interior door
+PASS NPC dialogue and story viewpoint
+PASS return control after dialogue
+PASS story SceneChange loads the same architecture
+PASS cancel restores scene and checkpoint
+PASS E inspects the nearest furnishing
+PASS city guide opens at runtime
+PASS legacy selector retains five maps and P0
+World map: 76 checks, 0 failed, 61 indoor areas reached
+
+Daily systems and client journey
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS wake in courtyard
+PASS quest prerequisite
+PASS script clock jump, rate, pause
+PASS cancel restores clock configuration
+PASS legacy world migration
+PASS passive trigger rejects wrong time
+PASS compound trigger dispatches through runner
+PASS active save replays from checkpoint
+PASS resident moves on navigable floor
+PASS scheduled palace-city-orphanage journey
+PASS event transaction settled
+PASS story schedule override
+PASS save traveling resident
+PASS restore resident and override
+PASS event transaction settled
+PASS speak to Livia
+PASS walk to 圆桌
+PASS event transaction settled
+PASS breakfast advances time
+PASS walk to 坐凳
+PASS event transaction settled
+PASS sit
+PASS stand
+PASS walk to 书架
+PASS event transaction settled
+PASS reading advances time
+PASS walk to door courtyard.south
+PASS use door courtyard.south
+PASS walk to door palace.south
+PASS use door palace.south
+PASS find palace clerk
+PASS event transaction settled
+PASS accepted quest in journal
+PASS journal cancellation
+PASS event transaction settled
+PASS accept again
+PASS walk to door palace.south
+PASS use door palace.south
+PASS walk to door knights.south
+PASS use door knights.south
+PASS walk to 训练靶
+PASS event transaction settled
+PASS training starts existing combat
+PASS switch combatant
+PASS event transaction settled
+PASS skill victory advances objective
+PASS persist mid-quest
+PASS restore clock, quest, party and position
+PASS reject invalid state without mutation
+PASS walk to door knights.south
+PASS use door knights.south
+PASS walk to door orphanage.south
+PASS use door orphanage.south
+PASS reach orphanage contact
+PASS event transaction settled
+PASS deliver records
+PASS walk to door orphanage.south
+PASS use door orphanage.south
+PASS walk to door courtyard.south
+PASS use door courtyard.south
+PASS walk to 床铺
+PASS event transaction settled
+PASS return home and wake next morning
+Daily: 63 checks, 0 failed
+
+E2 journey
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS title and chapter intro
+PASS arcade collision boundary
+PASS walk y to 568.0
+PASS outside range ignores use
+PASS walk x to 1030.0
+PASS walk y to 559.0
+PASS talk before observing
+PASS walk x to 1150.0
+PASS mage cannot climb
+PASS walk y to 566.0
+PASS walk x to 1250.0
+PASS walk y to 446.0
+PASS kite located without optional clue
+PASS walk y to 575.0
+PASS walk x to 1028.0
+PASS walk y to 562.0
+PASS casting saves pre-handoff boundary
+PASS quit during casting
+PASS stage 3
+PASS archive actual checkpoint 3
+PASS disk roundtrip at 3
+PASS warrior receives control and strength
+PASS walk x to 1148.0
+PASS tree accepts strengthened Noa
+PASS interrupted climb restores feet to ground
+PASS held climb reaches kite
+PASS stage 4
+PASS archive actual checkpoint 4
+PASS disk roundtrip at 4
+PASS repeat tree cannot grant another kite
+PASS walk x to 770.0
+PASS walk y to 645.0
+PASS gate preserves strength
+PASS arrival clears gate trigger
+PASS walk x to 219.0
+PASS walk y to 360.0
+PASS return to courtyard
+PASS walk y to 642.0
+PASS return to street without premature ambush
+PASS arrival clears gate trigger
+PASS walk x to 219.0
+PASS walk y to 360.0
+PASS return to courtyard
+PASS walk y to 642.0
+PASS return to street without premature ambush
+PASS arrival clears gate trigger
+PASS walk x to 219.0
+PASS walk y to 360.0
+PASS return to courtyard
+PASS walk y to 642.0
+PASS return to street without premature ambush
+PASS walk x to 1320.0
+PASS walk y to 372.0
+PASS stage 6
+PASS archive actual checkpoint 6
+PASS disk roundtrip at 6
+PASS merchant cannot award materials twice
+PASS walk x to 1175.0
+PASS stage 7
+PASS archive actual checkpoint 7
+PASS disk roundtrip at 7
+PASS backstep stays on street
+PASS walk x to 884.0
+PASS walk y to 421.0
+PASS stage 8
+PASS archive actual checkpoint 8
+PASS disk roundtrip at 8
+PASS walk x to 234.0
+PASS walk y to 650.0
+PASS stage 9
+PASS archive actual checkpoint 9
+PASS disk roundtrip at 9
+PASS alley returns to courtyard
+PASS walk y to 580.0
+PASS walk x to 554.0
+PASS walk y to 539.0
+PASS princess listens then takes control
+PASS walk y to 564.0
+PASS walk x to 230.0
+PASS walk y to 470.0
+PASS stage 11
+PASS archive actual checkpoint 11
+PASS disk roundtrip at 11
+PASS ending releases chapter effect
+PASS walk x to 770.0
+PASS walk y to 650.0
+PASS walk x to 219.0
+PASS walk y to 360.0
+PASS completed world can be revisited
+PASS explicit replay resets chapter
+E2 client checks: 90
+
+E2 fresh process
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS fresh process restored stage 3
+PASS fresh process restored stage 4
+PASS fresh process restored stage 6
+PASS fresh process restored stage 7
+PASS fresh process restored stage 8
+PASS fresh process restored stage 9
+PASS fresh process restored stage 11
+
+E2 discoveries
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS title and chapter intro
+PASS walk y to 566.0
+PASS walk x to 1227.0
+PASS walk y to 555.0
+PASS optional tree thread
+PASS walk x to 1250.0
+PASS walk y to 446.0
+PASS kite located without optional clue
+PASS walk y to 575.0
+PASS walk x to 1028.0
+PASS walk y to 562.0
+PASS casting saves pre-handoff boundary
+PASS quit during casting
+PASS save on control transfer is atomic
+PASS stage 3
+PASS disk roundtrip at 3
+PASS warrior receives control and strength
+PASS walk x to 1148.0
+PASS tree accepts strengthened Noa
+PASS interrupted climb restores feet to ground
+PASS held climb reaches kite
+PASS stage 4
+PASS disk roundtrip at 4
+PASS repeat tree cannot grant another kite
+PASS walk x to 770.0
+PASS walk y to 645.0
+PASS gate preserves strength
+PASS arrival clears gate trigger
+PASS walk x to 219.0
+PASS walk y to 360.0
+PASS return to courtyard
+PASS walk y to 642.0
+PASS return to street without premature ambush
+PASS arrival clears gate trigger
+PASS walk x to 219.0
+PASS walk y to 360.0
+PASS return to courtyard
+PASS walk y to 642.0
+PASS return to street without premature ambush
+PASS arrival clears gate trigger
+PASS walk x to 219.0
+PASS walk y to 360.0
+PASS return to courtyard
+PASS walk y to 642.0
+PASS return to street without premature ambush
+PASS walk x to 886.0
+PASS walk y to 420.0
+PASS optional wall discovery
+PASS walk x to 1320.0
+PASS walk y to 372.0
+PASS stage 6
+PASS disk roundtrip at 6
+PASS merchant cannot award materials twice
+PASS walk y to 390.0
+PASS walk x to 1458.0
+PASS stage 7
+PASS disk roundtrip at 7
+PASS backstep stays on street
+PASS walk x to 884.0
+PASS walk y to 421.0
+PASS stage 8
+PASS disk roundtrip at 8
+PASS walk x to 234.0
+PASS walk y to 650.0
+PASS stage 9
+PASS disk roundtrip at 9
+PASS alley returns to courtyard
+PASS walk y to 580.0
+PASS walk x to 554.0
+PASS walk y to 539.0
+PASS princess listens then takes control
+PASS walk y to 564.0
+PASS walk x to 230.0
+PASS walk y to 470.0
+PASS stage 11
+PASS disk roundtrip at 11
+PASS ending releases chapter effect
+PASS walk x to 770.0
+PASS walk y to 650.0
+PASS walk x to 219.0
+PASS walk y to 360.0
+PASS completed world can be revisited
+PASS explicit replay resets chapter
+E2 client checks: 83
+
+Client input
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS E starts encounter from default client
+PASS P pauses event from client
+PASS Escape cancels paused event
+PASS F1 opens test selector
+PASS selector opens arena
+PASS client save and restore
+PASS test menu enters mage combat
+PASS number key casts projectile

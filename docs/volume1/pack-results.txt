@@ -1,0 +1,86 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS title and chapter intro
+PASS arcade collision boundary
+PASS walk y to 568.0
+PASS outside range ignores use
+PASS walk x to 1030.0
+PASS walk y to 559.0
+PASS talk before observing
+PASS walk x to 1150.0
+PASS mage cannot climb
+PASS walk y to 566.0
+PASS walk x to 1250.0
+PASS walk y to 446.0
+PASS kite located without optional clue
+PASS walk y to 575.0
+PASS walk x to 1028.0
+PASS walk y to 562.0
+PASS casting saves pre-handoff boundary
+PASS quit during casting
+PASS stage 3
+PASS disk roundtrip at 3
+PASS warrior receives control and strength
+PASS walk x to 1148.0
+PASS tree accepts strengthened Noa
+PASS interrupted climb restores feet to ground
+PASS held climb reaches kite
+PASS stage 4
+PASS disk roundtrip at 4
+PASS repeat tree cannot grant another kite
+PASS walk x to 770.0
+PASS walk y to 645.0
+PASS gate preserves strength
+PASS arrival clears gate trigger
+PASS walk x to 219.0
+PASS walk y to 360.0
+PASS return to courtyard
+PASS walk y to 642.0
+PASS return to street without premature ambush
+PASS arrival clears gate trigger
+PASS walk x to 219.0
+PASS walk y to 360.0
+PASS return to courtyard
+PASS walk y to 642.0
+PASS return to street without premature ambush
+PASS arrival clears gate trigger
+PASS walk x to 219.0
+PASS walk y to 360.0
+PASS return to courtyard
+PASS walk y to 642.0
+PASS return to street without premature ambush
+PASS walk x to 1320.0
+PASS walk y to 372.0
+PASS stage 6
+PASS disk roundtrip at 6
+PASS merchant cannot award materials twice
+PASS walk x to 1175.0
+PASS stage 7
+PASS disk roundtrip at 7
+PASS backstep stays on street
+PASS walk x to 884.0
+PASS walk y to 421.0
+PASS stage 8
+PASS disk roundtrip at 8
+PASS walk x to 234.0
+PASS walk y to 650.0
+PASS stage 9
+PASS disk roundtrip at 9
+PASS alley returns to courtyard
+PASS walk y to 580.0
+PASS walk x to 554.0
+PASS walk y to 539.0
+PASS princess listens then takes control
+PASS walk y to 564.0
+PASS walk x to 230.0
+PASS walk y to 470.0
+PASS stage 11
+PASS disk roundtrip at 11
+PASS ending releases chapter effect
+PASS walk x to 770.0
+PASS walk y to 650.0
+PASS walk x to 219.0
+PASS walk y to 360.0
+PASS completed world can be revisited
+PASS explicit replay resets chapter
+E2 client checks: 83
