@@ -3,7 +3,12 @@ extends RefCounted
 const NOA: Texture2D = preload("res://assets/characters/noa.webp")
 const LIVIA: Texture2D = preload("res://assets/characters/livia.webp")
 const NERISYA: Texture2D = preload("res://assets/characters/nerisya.webp")
-const PORTRAIT_ATLAS: Texture2D = preload("res://assets/portraits/characters.webp")
+const PORTRAIT_ATLAS: Texture2D = preload("res://assets/portraits/characters.webp") # legacy archive
+const PORTRAITS := {
+	"nerisya": preload("res://assets/portraits/nerisya_portrait.webp"),
+	"livia": preload("res://assets/portraits/livia_portrait.webp"),
+	"noa": preload("res://assets/portraits/noa_portrait.webp"),
+}
 
 const CELL_SIZE := Vector2(32, 36)
 const PORTRAIT_SIZE := Vector2(96, 96)
@@ -20,20 +25,7 @@ static func texture_for(character_id: String) -> Texture2D:
 
 
 static func portrait_texture(character_id: String) -> Texture2D:
-	var column := -1
-	match character_id:
-		"noa":
-			column = 0
-		"livia":
-			column = 1
-		"nerisya":
-			column = 2
-	if column < 0:
-		return null
-	var portrait := AtlasTexture.new()
-	portrait.atlas = PORTRAIT_ATLAS
-	portrait.region = Rect2(Vector2(column * PORTRAIT_SIZE.x, 0), PORTRAIT_SIZE)
-	return portrait
+	return PORTRAITS.get(character_id, null)
 
 
 static func frame_region(direction: Vector2, _frame: int = 0) -> Rect2:

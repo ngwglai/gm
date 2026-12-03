@@ -82,7 +82,7 @@ static func draw(c) -> void:
 				c.prop(THRONE,Vector2(755,365),110)
 				for x in [620,850]:
 					for y in [399,467,535]:
-						Art.draw_character(c,"livia",Vector2(x,y-17),Vector2.RIGHT if x==620 else Vector2.LEFT)
+						c.prop(Room.SPRITES.linen,Vector2(x,y),70)
 	if map == "suite" and c.flag("solar_ac_purchased"):
 		c.draw_rect(Rect2(817,253,99,29),Color("#cfdcd9"))
 		for y in [272,276]: c.draw_line(Vector2(825,y),Vector2(908,y),Color("#577a81"),2)

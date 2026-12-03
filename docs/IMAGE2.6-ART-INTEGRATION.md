@@ -20,3 +20,9 @@ Each chibi atlas is 64×72 pixels with 32×36 cells arranged as front, left prof
 ## Validation
 
 Both P0 and Phase 2 regression suites check asset loading. The Phase 2 suite additionally checks atlas dimensions, portrait crops and the four directional source regions. A fresh Windows CI run is required after this integration.
+
+## Royal visual refresh (first implementation)
+
+The three party map textures are replaced with directional chibi crops from a newly generated four-view sheet, normalized to the original 64×72 layout (front, left, right, back), with transparent backgrounds and bottom-aligned feet. The three separate 96×96 portrait files are cropped from the supplied character reference illustrations. These are face/bust portraits, not full-body standing illustrations. The legacy shared portrait atlas stays available for compatibility but is not the default portrait source. The first-volume dialogue uses portraits only; map sprites are no longer substituted for missing NPC portraits. The chapter and prototype UI use coordinated violet, ivory and gold colors. Palace attendants no longer reuse Livia’s specific identity. Existing world geometry, cutscene logic, hitboxes, saves and input mappings are unchanged.
+
+Still outstanding: full-height transparent dialogue standees, individual NPC portraits and new NPC chibis, generated scene replacements, and an in-engine visual review. Do not treat concept collages as runtime art.
