@@ -1,1 +1,30 @@
-{"sentinel":{"name":"训练守卫","role":"enemy","max":{"hp":60,"mp":0,"sp":20},"speed":95,"notice":580,"reach":42,"cooldown":1.1,"damage":8}}
+{
+  "sentinel": {
+    "name": "训练守卫",
+    "role": "enemy",
+    "max": {
+      "hp": 60,
+      "mp": 0,
+      "sp": 20
+    },
+    "speed": 95,
+    "notice": 580,
+    "reach": 42,
+    "cooldown": 1.1,
+    "damage": 8
+  },
+  "street_ruffian": {
+    "name": "街头袭击者",
+    "role": "enemy",
+    "max": {
+      "hp": 72,
+      "mp": 0,
+      "sp": 20
+    },
+    "speed": 90,
+    "notice": 560,
+    "reach": 44,
+    "cooldown": 1.25,
+    "damage": 8
+  }
+}
