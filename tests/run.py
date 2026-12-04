@@ -21,6 +21,7 @@ SUITES = [
     ("E3 departure and checkpoint reloads", ["--fixed-fps", "120", "res://tests/departure.tscn"]),
     ("E4 visit and checkpoint reloads", ["--fixed-fps", "120", "res://tests/visit.tscn"]),
     ("E5 aftermath", ["--fixed-fps", "120", "res://tests/aftermath.tscn"]),
+    ("Illustrated client", ["--fixed-fps", "120", "res://tests/visual_client.tscn"]),
     ("Client input", ["res://tests/client_flow.tscn"]),
 ]
 

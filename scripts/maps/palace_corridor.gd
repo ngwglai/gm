@@ -11,51 +11,7 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 1280, 720), Color("#d9d0c7"))
-	draw_rect(Rect2(0, 0, 1280, 90), Color("#766b79"))
-	draw_rect(Rect2(0, 630, 1280, 90), Color("#766b79"))
-	draw_rect(Rect2(0, 90, 40, 540), Color("#766b79"))
-	draw_rect(Rect2(1240, 90, 40, 540), Color("#766b79"))
-	draw_rect(Rect2(40, 90, 1200, 540), Color("#e8dfd4"))
-
-	# Long runner carpet and floor seams.
-	draw_rect(Rect2(470, 90, 340, 540), Color("#a77f91"))
-	draw_rect(Rect2(486, 106, 308, 508), Color("#c9a7b3"))
-	for y in range(125, 610, 48):
-		draw_line(Vector2(486, y), Vector2(794, y), Color(0.54, 0.39, 0.5, 0.22), 2.0)
-
-	# Wall panels and framed portraits.
-	for x in [120, 360, 920, 1160]:
-		draw_rect(Rect2(x - 48, 130, 96, 170), Color("#594d5b"))
-		draw_rect(Rect2(x - 42, 136, 84, 158), Color("#d9c8ae"))
-		draw_rect(Rect2(x - 32, 146, 64, 138), Color("#8c8091"))
-		draw_circle(Vector2(x, 190), 19, Color("#e2c7b2"))
-		draw_rect(Rect2(x - 20, 214, 40, 48), Color("#596d7b"))
-
-	# Wall lamps.
-	for x in [250, 640, 1030]:
-		draw_rect(Rect2(x - 8, 90, 16, 18), Color("#6a566b"))
-		draw_circle(Vector2(x, 119), 13, Color("#f5dca0"))
-		draw_circle(Vector2(x, 119), 6, Color("#fff3cb"))
-
-	# Columns and doorway frames.
-	for x in [80, 1200]:
-		draw_rect(Rect2(x - 18, 300, 36, 240), Color("#b7a99d"))
-		draw_rect(Rect2(x - 26, 292, 52, 14), Color("#8f7d83"))
-		draw_rect(Rect2(x - 26, 534, 52, 14), Color("#8f7d83"))
-
-	_draw_door_frame(Vector2(640, 72), false)
-	_draw_door_frame(Vector2(640, 648), true)
-
-
-func _draw_door_frame(center: Vector2, bottom: bool) -> void:
-	var y := center.y
-	if bottom:
-		draw_rect(Rect2(565, y - 16, 150, 34), Color("#5d4756"))
-		draw_rect(Rect2(578, y - 10, 124, 25), Color("#9a7767"))
-	else:
-		draw_rect(Rect2(565, y - 6, 150, 34), Color("#5d4756"))
-		draw_rect(Rect2(578, y, 124, 25), Color("#9a7767"))
+	draw_texture_rect(preload("res://assets/illustrated/corridor.webp"), Rect2(0,0,1280,720), false)
 
 
 func _create_spawns() -> void:

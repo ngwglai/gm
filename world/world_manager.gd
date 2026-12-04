@@ -81,8 +81,9 @@ func _ready() -> void:
 func setup_hud() -> void:
 	for item in [location,prompt,objective,status,speech,journal]:
 		hud.add_child(item)
+		item.add_theme_font_override("font",preload("res://volume1/art/chapter-ui.otf"))
 		item.add_theme_font_size_override("font_size",19)
-		item.add_theme_constant_override("outline_size",6)
+		item.add_theme_constant_override("outline_size",2)
 		item.add_theme_color_override("font_outline_color",Color("#283631"))
 	location.position = Vector2(24,16)
 	objective.position = Vector2(24,50)
@@ -92,7 +93,10 @@ func setup_hud() -> void:
 	journal.hide()
 	for label in [location,objective,status,speech,journal,prompt]:
 		var box := StyleBoxFlat.new()
-		box.bg_color = Color(0.09,0.14,0.14,0.87)
+		box.bg_color = Color("#20283cee")
+		box.set_corner_radius_all(5)
+		box.set_border_width_all(1)
+		box.border_color = Color("#baa17c")
 		box.content_margin_left = 12
 		box.content_margin_right = 12
 		box.content_margin_top = 3

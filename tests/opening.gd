@@ -33,6 +33,11 @@ func run() -> void:
 			for frame in 360:
 				if game.runner.active == "": break
 				if game.speaking:
+					var portrait_id := str(game.ui.standing.texture.resource_path.get_file().get_basename()) if game.ui.standing.texture != null else ""
+					if portrait_id != "" and not filmed.has(portrait_id):
+						filmed[portrait_id] = true
+						check(game.ui.standing.visible and game.ui.standing.size.y > 300,"illustrated speaker "+portrait_id)
+						await capture(portrait_id)
 					if not filmed.has(beat[0]) and beat[2] in ["ailin","seat","order"]:
 						filmed[beat[0]] = true
 						await capture(beat[0])

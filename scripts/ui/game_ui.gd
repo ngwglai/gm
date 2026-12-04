@@ -102,7 +102,7 @@ func _create_hud() -> void:
 	objective_panel.position = Vector2(868, 22)
 	objective_panel.custom_minimum_size = Vector2(390, 78)
 	objective_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	objective_panel.add_theme_stylebox_override("panel", _make_panel_style(Color("#424459")))
+	objective_panel.add_theme_stylebox_override("panel", _make_panel_style(Color("#34435c")))
 	add_child(objective_panel)
 	_objective_label = Label.new()
 	_objective_label.add_theme_font_size_override("font_size", 16)
@@ -135,7 +135,7 @@ func _create_dialogue_panel() -> void:
 	_dialogue_panel.position = Vector2(36, 480)
 	_dialogue_panel.size = Vector2(1208, 212)
 	_dialogue_panel.visible = false
-	_dialogue_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.12, 0.105, 0.16, 0.96)))
+	_dialogue_panel.add_theme_stylebox_override("panel", _make_panel_style(Color("#20283cf5")))
 	add_child(_dialogue_panel)
 
 	var outer_margin := MarginContainer.new()
@@ -148,7 +148,7 @@ func _create_dialogue_panel() -> void:
 
 	var portrait_panel := PanelContainer.new()
 	portrait_panel.custom_minimum_size = Vector2(152, 152)
-	portrait_panel.add_theme_stylebox_override("panel", _make_panel_style(Color("#76617f")))
+	portrait_panel.add_theme_stylebox_override("panel", _make_panel_style(Color("#43506a")))
 	row.add_child(portrait_panel)
 
 	var portrait_content := VBoxContainer.new()
@@ -203,7 +203,7 @@ func _create_pause_panel() -> void:
 	_pause_panel.position = Vector2(370, 110)
 	_pause_panel.size = Vector2(540, 500)
 	_pause_panel.visible = false
-	_pause_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.13, 0.12, 0.17, 0.98)))
+	_pause_panel.add_theme_stylebox_override("panel", _make_panel_style(Color("#20283cfa")))
 	add_child(_pause_panel)
 
 	var margin := MarginContainer.new()
@@ -360,9 +360,9 @@ func _refresh_save_slots() -> void:
 func _make_panel_style(background: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = background
-	style.border_color = Color(0.75, 0.66, 0.78, 0.8)
+	style.border_color = Color("#bca581")
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(14)
+	style.set_corner_radius_all(8)
 	style.content_margin_left = 8
 	style.content_margin_right = 8
 	style.content_margin_top = 8

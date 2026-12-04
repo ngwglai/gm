@@ -106,8 +106,8 @@ func _run_tests() -> void:
 	_check(ResourceLoader.exists("res://assets/characters/livia.webp"), "Livia Image2.6 sprite imported")
 	_check(ResourceLoader.exists("res://assets/characters/nerisya.webp"), "Nerisya Image2.6 sprite imported")
 	_check(ResourceLoader.exists("res://assets/portraits/characters.webp"), "Image2.6 dialogue portrait atlas imported")
-	_check(CharacterArt.texture_for("noa").get_width() == 64, "Noa Image2.6 atlas dimensions")
-	_check(CharacterArt.portrait_texture("nerisya").get_width() == 96, "Nerisya Image2.6 portrait crop")
+	_check(CharacterArt.texture_for("noa").get_width() == 576, "Noa three-pose atlas width")
+	_check(CharacterArt.portrait_texture("nerisya").get_width() == 256, "Nerisya Image2.6 portrait crop")
 
 	# Manual and automatic save serialization.
 	var test_payload := {

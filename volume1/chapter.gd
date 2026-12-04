@@ -9,9 +9,9 @@ const Room = preload("res://volume1/departure_room.gd")
 const Grounds = preload("res://volume1/grounds.gd")
 const Story = preload("res://volume1/story.gd")
 const Art = preload("res://scripts/characters/character_art.gd")
-const DOG := preload("res://volume1/art/dog.png")
-const MERCHANT := preload("res://volume1/art/merchant.png")
-const STRANGER := preload("res://volume1/art/stranger.png")
+const DOG := preload("res://assets/illustrated/dog.webp")
+const MERCHANT := preload("res://assets/illustrated/merchant.webp")
+const STRANGER := preload("res://assets/illustrated/stranger.webp")
 const Runner = preload("res://systems/event_runner.gd")
 const Combat = preload("res://systems/combat.gd")
 var ui := preload("res://volume1/interface.gd").new()
@@ -491,6 +491,7 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 func refresh() -> void:
+	ui.caption.visible = not speaking
 	if stage < 0:
 		var beat := Opening.row(stage)
 		ui.banner.text = "%s · %s　/　%s" % [beat[0],Opening.TITLES[beat[0]],Opening.PLACES[map_id]]
@@ -552,6 +553,26 @@ func refresh() -> void:
 		ui.hint.text = "E　" + (str(row[3]) if not row.is_empty() else str(Story.MARKS[target]))
 	else: ui.hint.text = "方向键 / WASD　移动　　 E　调查或交谈"
 
+func visual_identity(id: String) -> String:
+	if id == "nerisya" and stage < 0 and Opening.row(stage)[0] == "C2" and map_id == "hall":
+		return "queen"
+	return id
+
+func expression_for(id: String) -> String:
+	if id == "marco" and runner.active == "rebuke": return "marco_stern"
+	if id == "roland" and runner.active == "af_pause": return "roland_worried"
+	if id == "ailin" and runner.active == "welcome": return "ailin_relief"
+	if id == "noa" and runner.active == "visit_leave_box": return "noa_confused"
+	if stage >= 0: return ""
+	var beat := Opening.row(stage)
+	if id == "nerisya" and (beat[2] == "guard" and beat[0] == "B1" or beat[0] == "B2" and beat[2] == "model"):
+		return "nerisya_sad"
+	if id == "nerisya" and beat[0] == "C1" and beat[2] == "clock": return "nerisya_shy"
+	if id == "gareth" and beat[0] == "D1" and beat[2] == "gareth" and not Opening.is_duel(stage): return "gareth_respect"
+	if id == "noa" and beat[0] == "B1": return "noa_smile"
+	if id == "livia" and beat[0] in ["B1","D3"]: return "livia_smile"
+	return ""
+
 func command(c: Dictionary, state: Dictionary, delta: float) -> int:
 	match c.op:
 		"Dialogue":
@@ -563,7 +584,7 @@ func command(c: Dictionary, state: Dictionary, delta: float) -> int:
 					if people.has(c.actor): actor.facing = actor.position.direction_to(people[c.actor])
 				advance = false
 				var speaker_name: String = Opening.NAMES.get(c.actor,"") if stage < 0 else Story.NAMES.get(c.actor,Departure.NAMES.get(c.actor,Aftermath.NAMES.get(c.actor,"")))
-				ui.dialogue(c.actor,speaker_name,c.id)
+				ui.dialogue(visual_identity(c.actor),speaker_name,c.id,expression_for(c.actor))
 			if not advance: return Runner.PENDING
 			advance = false
 			speaking = false
@@ -771,20 +792,22 @@ func draw_person(id: String) -> void:
 	if id == "nerisya" and stage in range(3,10) and runner.active == "" and person.position.distance_to(Vector2(508,539)) > 1:
 		moving = true
 	var frame := 1 + int(clock * 9) % 2 if moving else 0
-	Art.draw_character(self,id,at-Vector2(0,17),person.facing,frame)
+	if id == "noa" and person.animation in ["strike","hit"]:
+		var action := preload("res://assets/illustrated/noa_strike.webp") if person.animation == "strike" else preload("res://assets/illustrated/noa_hit.webp")
+		var width := 68.0*action.get_width()/action.get_height()
+		draw_set_transform(at,0,Vector2(-1 if person.facing.x < 0 else 1,1))
+		draw_texture_rect(action,Rect2(-width/2,-68,width,68),false)
+		draw_set_transform(Vector2.ZERO)
+	else:
+		Art.draw_character(self,visual_identity(id),at-Vector2(0,17),person.facing,frame)
 	if id == "noa" and (plucked or stage in range(4,11)):
 		var grip := at + Vector2(14,-17)
-		draw_colored_polygon(PackedVector2Array([grip+Vector2(0,-10),grip+Vector2(10,0),grip+Vector2(1,7),grip+Vector2(-6,-2)]),Color("#bd5140"))
-		draw_line(grip+Vector2(-3,-9),grip+Vector2(3,9),Color("#f6d995"),1.8,true)
-		if stage >= 6:
-			draw_line(grip+Vector2(1,-12),grip+Vector2(7,7),Color("#ceb67a"),2.3,true)
+		prop(preload("res://assets/illustrated/kite.webp"),grip+Vector2(0,7),27)
 	if id == "noa" and (stage in range(Visit.CARRYING,Visit.BOX_PLACED) or mode == "take_box"):
 		var grip := at + Vector2(5,-30)
 		if mode == "take_box": grip = (points().nerisya+Vector2(5,-30)).lerp(grip,progress)
 		if mode == "put_box": grip = grip.lerp(Vector2(1080,317),progress)
-		var box := Rect2(grip,Vector2(18,13))
-		draw_rect(box,Color("#98603e"))
-		draw_line(box.position+Vector2(8,0),box.position+Vector2(8,13),Color("#ecd7a1"),3)
+		prop(preload("res://assets/illustrated/gift.webp"),grip+Vector2(8,12),22)
 	if screen == "play" and (mode == "cast" and id == "noa" or id == "noa" and mode in ["ascend","vault"]):
 		for i in 9:
 			var angle := clock*2 + i*TAU/9
@@ -801,6 +824,8 @@ func marker(at: Vector2, active: bool) -> void:
 func draw_departure() -> void:
 	if map_id == "street":
 		draw_texture_rect(Grounds.STREET,Rect2(Vector2.ZERO,Grounds.SIZE),false)
+	elif map_id == "bedroom":
+		draw_texture_rect(preload("res://assets/illustrated/private_room.webp"),Rect2(Vector2.ZERO,Grounds.SIZE),false)
 	else: Room.draw_room(self,map_id == "quarters")
 	if map_id == "manor" and stage in range(Visit.START+5,Visit.START+10):
 		draw_texture_rect(Room.RUG,Rect2(1150,311,105,45),false)
@@ -831,10 +856,7 @@ func draw_departure() -> void:
 
 func _draw() -> void:
 	if screen in ["title","intro"] and opening_intro:
-		draw_texture_rect(Grounds.COURT,Rect2(Vector2.ZERO,Grounds.SIZE),false)
-		OpeningScene.birthday_table(self,Vector2(1020,447))
-		Art.draw_character(self,"nerisya",Vector2(945,437),Vector2.RIGHT)
-		Art.draw_character(self,"noa",Vector2(1110,448),Vector2.LEFT)
+		draw_texture_rect(preload("res://assets/illustrated/title.webp"),Rect2(camera.get_screen_center_position()-Vector2(640,360)/camera.zoom,Vector2(1280,720)/camera.zoom),false)
 		return
 	if stage < 0 and screen in ["play","pause"]:
 		OpeningScene.draw(self)
@@ -848,10 +870,7 @@ func _draw() -> void:
 	if shown_map == "court":
 		if stage < 4 and not plucked or screen in ["title","intro"]:
 			var p := Grounds.BRANCH + Vector2(16,-33+sin(clock*2)*2)
-			var silk := PackedVector2Array([p+Vector2(0,-21),p+Vector2(15,-2),p+Vector2(0,22),p+Vector2(-15,-2)])
-			draw_colored_polygon(silk,Color("#ae3a32"))
-			draw_colored_polygon(PackedVector2Array([silk[0],silk[1],p]),Color("#ffda81"))
-			draw_line(p+Vector2(0,20),p+Vector2(10,42),Color("#ffdda1"),2,true)
+			prop(preload("res://assets/illustrated/kite.webp"),p+Vector2(0,22),56)
 		if stage >= 10:
 			prop(DOG,Grounds.DOG,47,0.08*sin(clock*5))
 			for i in 4:
@@ -877,7 +896,7 @@ func _draw() -> void:
 				draw_rect(Rect2(enemy.position+Vector2(-31,-105),Vector2(62,6)),Color("#382727"))
 				draw_rect(Rect2(enemy.position+Vector2(-31,-105),Vector2(62*ratio,6)),Color("#f4ad78"))
 			for bolt in combat.skills.bolts:
-				draw_line(bolt.p-bolt.dir*15,bolt.p,Color("#fef4ac"),4)
+				Art.draw_bolt(self,bolt.p,bolt.dir)
 			if actor.animation == "strike":
 				draw_line(actor.position,actor.position+actor.facing*76,Color("#f7d48c"),5,true)
 	if screen == "play" and not speaking and mode == "":

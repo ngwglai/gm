@@ -1,6 +1,13 @@
 extends Node2D
 
 const Art = preload("res://scripts/characters/character_art.gd")
+const ROOMS := {
+	"Test_EventRoom": preload("res://assets/illustrated/hall.webp"),
+	"Test_CombatArena": preload("res://assets/illustrated/yard.webp"),
+	"Test_Bedroom": preload("res://assets/illustrated/suite.webp"),
+	"Test_Corridor": preload("res://assets/illustrated/corridor.webp"),
+	"Test_Gallery": preload("res://assets/illustrated/gallery.webp"),
+}
 var session: RefCounted
 var atlases := {}
 var fx: Array = []
@@ -31,23 +38,7 @@ func _draw() -> void:
 	var room: Dictionary = session.maps[session.map_id]
 	var accent := Color(room.accent)
 	draw_rect(Rect2(-400,-300,2100,1400),Color("#141c26"))
-	draw_rect(Rect2(44,106,1192,524),Color(room.floor))
-	for x in range(50,1230,64):
-		draw_line(Vector2(x,106),Vector2(x,630),Color(1,1,1,0.038))
-	for y in range(110,630,64):
-		draw_line(Vector2(44,y),Vector2(1236,y),Color(1,1,1,0.038))
-	draw_rect(Rect2(62,124,1156,488),Color(accent,0.45),false,2)
-	draw_rect(Rect2(69,131,1142,474),Color(accent,0.17),false,1)
-	for x in [105,365,915,1175]:
-		for y in [110,610]:
-			draw_rect(Rect2(x-16,y-7,32,14),Color("#101924"))
-			draw_circle(Vector2(x,y-6),10,accent)
-			draw_circle(Vector2(x,y-6),5,worn)
-	for radius in [72,82,175]:
-		draw_arc(Vector2(640,370),radius,0,TAU,100,Color(accent,0.22),2,true)
-	for i in 8:
-		var dir := Vector2.UP.rotated(PI*i/4)
-		draw_line(Vector2(640,370)+dir*88,Vector2(640,370)+dir*166,Color(accent,0.20),1)
+	draw_texture_rect(ROOMS[session.map_id],Rect2(0,0,1280,720),false)
 	for zone in room.get("zones",[]):
 		if not session.flag(zone.once):
 			var center: Vector2 = session.point(zone.at)
@@ -63,14 +54,11 @@ func _draw() -> void:
 	for enemy in session.combat.enemies:
 		if session.combat.active and enemy.alive():
 			var p: Vector2 = enemy.position
-			draw_circle(p,22,Color("#442a3a"))
-			draw_colored_polygon(PackedVector2Array([p+Vector2(0,-26),p+Vector2(19,0),p+Vector2(0,19),p+Vector2(-19,0)]),Color("#f1ad85") if enemy.animation != "hit" else Color.WHITE)
-			draw_circle(p,6,Color("#522a38"))
-			draw_rect(Rect2(p+Vector2(-22,-35),Vector2(44,4)),Color("#131a21"))
-			draw_rect(Rect2(p+Vector2(-22,-35),Vector2(44*enemy.pools.hp/enemy.profile.max.hp,4)),Color("#f1ad85"))
+			Art.draw_character(self,"guard" if enemy.id == "sentinel" else "stranger",p-Vector2(0,17),Vector2.DOWN)
+			draw_rect(Rect2(p+Vector2(-22,-77),Vector2(44,4)),Color("#131a21"))
+			draw_rect(Rect2(p+Vector2(-22,-77),Vector2(44*enemy.pools.hp/enemy.profile.max.hp,4)),Color("#f1ad85"))
 	for bolt in session.combat.skills.bolts:
-		draw_line(bolt.p-bolt.dir*18,bolt.p,Color("#8fcac6"),4,true)
-		draw_circle(bolt.p,6,Color.WHITE)
+		Art.draw_bolt(self,bolt.p,bolt.dir)
 	for effect in fx:
 		draw_effect(effect)
 

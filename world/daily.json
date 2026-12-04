@@ -23,7 +23,7 @@
   "npcs": {
     "clerk": {
       "name": "值班书记",
-      "skin": "noa",
+      "skin": "clerk",
       "speed": 95,
       "schedule": [
         {
@@ -47,7 +47,7 @@
     },
     "keeper": {
       "name": "孤儿院照料员",
-      "skin": "livia",
+      "skin": "caretaker",
       "speed": 95,
       "schedule": [
         {
@@ -71,7 +71,7 @@
     },
     "courier": {
       "name": "往返信使",
-      "skin": "nerisya",
+      "skin": "courier",
       "speed": 95,
       "schedule": [
         {
