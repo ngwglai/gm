@@ -35,13 +35,19 @@ func test_character_art() -> void:
 	for id in ["noa", "livia", "nerisya"]:
 		var sprite: Texture2D = CharacterArt.texture_for(id)
 		var portrait: Texture2D = CharacterArt.portrait_texture(id)
-		check(sprite.get_width() == 64 and sprite.get_height() == 72, id + " uses the 2x2 chibi atlas")
-		check(portrait != null and portrait.get_width() == 96 and portrait.get_height() == 96, id + " dialogue portrait crop")
+		check(sprite.get_width() == 576 and sprite.get_height() == 896, id + " uses the 3x4 walk atlas")
+		check(portrait != null and portrait.get_width() == 256 and portrait.get_height() == 256, id + " dialogue portrait crop")
+	for id in ["roland","marco","gareth","ailin"]:
+		check(CharacterArt.STANDING[id] != CharacterArt.NPC[id] and CharacterArt.portrait_texture(id) != null, id + " has three dedicated render assets")
+	for dir in [Vector2.DOWN,Vector2.LEFT,Vector2.RIGHT,Vector2.UP]:
+		var first := CharacterArt.frame_region(dir,1)
+		var second := CharacterArt.frame_region(dir,2)
+		check(first.position.x == 192 and second.position.x == 384 and first.position.y == second.position.y,"alternating walk cells")
 	check(CharacterArt.portrait_texture("narrator") == null, "narrator has no character portrait")
-	check(CharacterArt.frame_region(Vector2.DOWN) == Rect2(0, 0, 32, 36), "Image2.6 front view mapping")
-	check(CharacterArt.frame_region(Vector2.LEFT) == Rect2(32, 0, 32, 36), "Image2.6 left view mapping")
-	check(CharacterArt.frame_region(Vector2.RIGHT) == Rect2(0, 36, 32, 36), "Image2.6 right view mapping")
-	check(CharacterArt.frame_region(Vector2.UP) == Rect2(32, 36, 32, 36), "Image2.6 back view mapping")
+	check(CharacterArt.frame_region(Vector2.DOWN) == Rect2(0, 0, 192, 224), "Image2.6 front view mapping")
+	check(CharacterArt.frame_region(Vector2.LEFT) == Rect2(0, 224, 192, 224), "Image2.6 left view mapping")
+	check(CharacterArt.frame_region(Vector2.RIGHT) == Rect2(0, 448, 192, 224), "Image2.6 right view mapping")
+	check(CharacterArt.frame_region(Vector2.UP) == Rect2(0, 672, 192, 224), "Image2.6 back view mapping")
 
 
 func test_resources() -> void:

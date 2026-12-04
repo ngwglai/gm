@@ -131,6 +131,14 @@ func run() -> void:
 	s.restore(pristine)
 	world.update_views()
 	await photo("01-waking")
+	if captures != "":
+		world.toggle_guide()
+		await photo("map-guide")
+		world.toggle_guide()
+		world.show_journal()
+		await photo("journal")
+		world.journal.hide()
+
 	key(KEY_E)
 	settle()
 	check(s.flag("greeted"),"speak to Livia")

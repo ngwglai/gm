@@ -11,6 +11,7 @@ var objective: Label
 var hint: Label
 var caption: Label
 var portrait := TextureRect.new()
+var standing := TextureRect.new()
 var buttons := VBoxContainer.new()
 var headline: Label
 var blurb: Label
@@ -24,8 +25,11 @@ func box(parent: Control, at: Vector2, dims: Vector2, color: Color) -> Panel:
 	var p := Panel.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
-	style.border_color = Color("#cba967")
-	style.border_width_left = 3
+	style.border_color = Color("#ba9c74")
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(8)
+	style.shadow_color = Color("#18223a66")
+	style.shadow_size = 5
 	p.add_theme_stylebox_override("panel",style)
 	p.position = at
 	p.size = dims
@@ -36,6 +40,7 @@ func box(parent: Control, at: Vector2, dims: Vector2, color: Color) -> Panel:
 func line(parent: Control, at: Vector2, dims: Vector2, size_px: int, color: Color) -> Label:
 	var label := Label.new()
 	parent.add_child(label)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.position = at
 	label.size = dims
 	label.add_theme_font_size_override("font_size",size_px)
@@ -49,15 +54,27 @@ func _ready() -> void:
 	hud.theme = font_theme
 	overlay.theme = font_theme
 	add_child(hud)
-	var info := box(hud,Vector2(24,22),Vector2(520,76),Color("#152a30ef"))
+	var info := box(hud,Vector2(24,22),Vector2(520,76),Color("#20283ce8"))
 	banner = line(info,Vector2(16,4),Vector2(490,28),16,GOLD)
 	objective = line(info,Vector2(16,30),Vector2(490,40),20,MILK)
-	hint = line(box(hud,Vector2(24,651),Vector2(740,46),Color("#152a30e9")),Vector2(16,0),Vector2(710,46),19,MILK)
+	hint = line(box(hud,Vector2(24,651),Vector2(740,46),Color("#20283ce8")),Vector2(16,0),Vector2(710,46),19,MILK)
 	caption = line(hud,Vector2(650,25),Vector2(600,32),18,MILK)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	caption.add_theme_constant_override("outline_size",5)
-	dialog_box = box(hud,Vector2(84,480),Vector2(1112,155),Color("#152a30f5"))
+	dialog_box = box(hud,Vector2(84,480),Vector2(1112,155),Color("#20283cf7"))
+	dialog_box.add_child(standing)
+	standing.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	standing.show_behind_parent = true
+	standing.position = Vector2(708,-420)
+	standing.size = Vector2(370,464)
+	standing.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	standing.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var advance_hint := line(dialog_box,Vector2(913,112),Vector2(166,32),16,GOLD)
+	advance_hint.text = "E　继续交谈"
+	advance_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	dialog_box.visibility_changed.connect(func(): hint.get_parent().visible = not dialog_box.visible)
 	dialog_box.add_child(portrait)
+	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	portrait.position = Vector2(24,20)
 	portrait.size = Vector2(114,114)
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -65,9 +82,17 @@ func _ready() -> void:
 	speaker = line(dialog_box,Vector2(166,11),Vector2(850,36),23,GOLD)
 	words = line(dialog_box,Vector2(166,49),Vector2(892,85),24,MILK)
 	add_child(overlay)
-	var panel := box(overlay,Vector2(65,66),Vector2(565,592),Color("#14282ef4"))
+	var panel := box(overlay,Vector2(65,66),Vector2(565,592),Color("#192438ea"))
 	eyebrow = line(panel,Vector2(47,45),Vector2(480,38),18,GOLD)
-	headline = line(panel,Vector2(45,97),Vector2(492,85),49,MILK)
+	headline = line(panel,Vector2(45,86),Vector2(492,85),53,MILK)
+	var divider := TextureRect.new()
+	divider.texture = preload("res://assets/illustrated/divider.webp")
+	divider.position = Vector2(47,166)
+	divider.size = Vector2(420,24)
+	divider.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	divider.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(divider)
 	blurb = line(panel,Vector2(47,192),Vector2(471,116),23,MILK)
 	panel.add_child(buttons)
 	buttons.position = Vector2(47,330)
@@ -93,8 +118,11 @@ func menu(kicker: String, title: String, description: String, options: Dictionar
 		b.add_theme_font_size_override("font_size",21)
 		for state in ["normal","hover","pressed","focus"]:
 			var style := StyleBoxFlat.new()
-			style.bg_color = Color("#365456") if state == "normal" else Color("#576960")
-			style.content_margin_left = 17
+			style.bg_color = Color("#35445c") if state == "normal" else Color("#536583")
+			style.set_corner_radius_all(5)
+			style.set_border_width_all(1)
+			style.border_color = Color("#a58b6e")
+			style.content_margin_left = 20
 			if state == "focus":
 				style.draw_center = false
 				style.set_border_width_all(2)
@@ -109,12 +137,15 @@ func play() -> void:
 	hud.show()
 	dialog_box.hide()
 
-func dialogue(id: String, name_text: String, body: String) -> void:
+func dialogue(id: String, name_text: String, body: String, expression := "") -> void:
 	speaker.text = name_text
 	words.text = body
+	standing.texture = Art.STANDING.get(expression if expression != "" else id)
+	standing.visible = standing.texture != null
 	portrait.texture = Art.portrait_texture(id)
-	if id == "merchant" or id == "stranger":
-		portrait.texture = load("res://volume1/art/"+id+".png")
-	if preload("res://volume1/departure_room.gd").SPRITES.has(id):
-		portrait.texture = preload("res://volume1/departure_room.gd").SPRITES[id]
+	portrait.visible = not standing.visible and portrait.texture != null
+	var left := 166 if portrait.visible else 36
+	for label in [speaker,words]:
+		label.position.x = left
+		label.size.x = dialog_box.size.x - left - 38
 	dialog_box.show()
